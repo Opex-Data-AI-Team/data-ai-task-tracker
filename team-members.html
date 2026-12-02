@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Team Members | Progress Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="team-members">
+  <header class="app-topbar">
+    <a class="app-brand" href="dashboard.html" aria-label="Progress Tracker dashboard">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>progress<span class="brand-light">tracker</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="profile.html">My profile</a>
+      <a class="nav-link active" href="team-members.html">Team Members</a>
+    </nav>
+    <div class="account-nav">
+      <span class="user-avatar" id="user-avatar" aria-hidden="true">T</span>
+      <span class="account-name" id="account-name">Team Lead</span>
+      <button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out">↗</button>
+    </div>
+  </header>
+
+  <main class="dashboard-main directory-main">
+    <a class="back-link" href="dashboard.html">← Back to dashboard</a>
+    <section class="dashboard-welcome">
+      <div>
+        <p class="eyebrow">Team directory</p>
+        <h1>Team Members</h1>
+        <p class="form-subtitle">Inspect each member’s current and completed assignments, activity, and task history.</p>
+      </div>
+      <span class="count-pill" id="directory-count">0 members</span>
+    </section>
+    <section class="content-card">
+      <label class="directory-search-label" for="member-search">Search team members</label>
+      <input class="directory-search" id="member-search" type="search" placeholder="Search by name or email">
+      <div class="member-directory-grid" id="member-directory" aria-live="polite"></div>
+      <p class="dashboard-error" id="directory-error" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

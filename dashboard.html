@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Dashboard | Progress Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="dashboard">
+  <header class="app-topbar">
+    <a class="app-brand" href="dashboard.html" aria-label="Progress Tracker dashboard">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>progress<span class="brand-light">tracker</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="profile.html">My profile</a>
+      <a class="nav-link lead-only-nav" id="lead-directory-link" href="team-members.html" hidden>Team Members</a>
+      <button class="nav-lead-button" id="team-lead-open" type="button">Team Lead Login</button>
+    </nav>
+    <div class="account-nav">
+      <span class="user-avatar" id="user-avatar" aria-hidden="true">M</span>
+      <span class="account-name" id="account-name">Member</span>
+      <button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out">↗</button>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <section class="dashboard-welcome">
+      <div>
+        <p class="eyebrow">Team overview</p>
+        <h1 id="dashboard-title">Good to see you</h1>
+        <p class="form-subtitle" id="dashboard-subtitle">Here’s what your team is working on.</p>
+      </div>
+      <div class="welcome-actions">
+        <button class="primary-button create-task-open" id="create-task-open" type="button" hidden>+ Create Task</button>
+        <div class="today-chip"><span class="status-dot" aria-hidden="true"></span> Team workspace</div>
+      </div>
+    </section>
+
+    <section class="lead-metrics" id="lead-metrics" aria-label="Team task summary" hidden>
+      <article class="metric-card"><span>Active tasks</span><strong id="active-count">0</strong><small>Assigned and in progress</small></article>
+      <article class="metric-card"><span>Completed tasks</span><strong id="completed-count">0</strong><small>Across the team</small></article>
+      <article class="metric-card"><span>Team members</span><strong id="member-count">0</strong><small>Registered in this browser</small></article>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="content-card activity-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live team feed</p>
+            <h2>What Everyone Is Doing</h2>
+          </div>
+          <span class="live-label"><span class="status-dot" aria-hidden="true"></span> Live</span>
+        </div>
+        <p class="section-description">A shared view of current work, progress, and blockers.</p>
+        <div class="task-feed" id="task-feed" aria-live="polite"></div>
+      </section>
+
+      <section class="content-card people-card" id="people-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Your team</p>
+            <h2>Team members</h2>
+          </div>
+          <span class="count-pill" id="people-count">0</span>
+        </div>
+        <p class="section-description" id="people-description">See who’s part of your workspace.</p>
+        <div class="people-list" id="people-list"></div>
+      </section>
+
+      <section class="content-card updates-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" id="updates-eyebrow">Recent updates</p>
+            <h2 id="updates-title">Team activity</h2>
+          </div>
+          <span class="count-pill" id="updates-count">0</span>
+        </div>
+        <div class="updates-list" id="updates-list" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="content-card member-workspace-card" id="member-workspace-section" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Your assignments</p>
+          <h2>My Task Workspace</h2>
+        </div>
+        <span class="count-pill" id="my-workspace-count">0</span>
+      </div>
+      <p class="section-description">Open your primary-handler and collaborator tasks to update progress, share notes, or flag blockers.</p>
+      <div class="task-feed" id="my-workspace-list"></div>
+    </section>
+    <p class="dashboard-error" id="dashboard-error" role="status" aria-live="polite"></p>
+  </main>
+
+  <dialog class="lead-dialog" id="team-lead-dialog" aria-labelledby="lead-dialog-title">
+    <form class="dialog-close-form" method="dialog">
+      <button class="dialog-close" type="submit" aria-label="Close dialog">×</button>
+    </form>
+    <div class="dialog-icon" aria-hidden="true">↗</div>
+    <p class="eyebrow">Restricted access</p>
+    <h2 id="lead-dialog-title">Team Lead Login</h2>
+    <p class="form-subtitle">Enter the team lead credentials and secret code to open the full team overview.</p>
+    <form id="lead-login-form" class="auth-form dialog-form" novalidate>
+      <label for="lead-email">Email address</label>
+      <input id="lead-email" name="email" type="email" autocomplete="username" placeholder="Team Lead email" required>
+      <label for="lead-password">Password</label>
+      <input id="lead-password" name="password" type="password" autocomplete="current-password" placeholder="Team Lead password" required>
+      <label for="lead-code">Team Lead Secret Code</label>
+      <input id="lead-code" name="code" type="password" autocomplete="off" placeholder="Enter secret code" required>
+      <button class="primary-button" type="submit">Open Team Lead Dashboard <span aria-hidden="true">→</span></button>
+      <p class="form-message" id="lead-message" role="status" aria-live="polite"></p>
+    </form>
+    <p class="demo-hint">Prototype access: <strong>lead@progresstracker.local</strong> · <strong>LeadDemo123!</strong> · code <strong>LEAD-2026</strong></p>
+  </dialog>
+
+  <dialog class="task-dialog" id="create-task-dialog" aria-labelledby="create-task-title">
+    <form class="dialog-close-form" method="dialog">
+      <button class="dialog-close" type="submit" aria-label="Close dialog">×</button>
+    </form>
+    <p class="eyebrow">Team assignment</p>
+    <h2 id="create-task-title">Create a task</h2>
+    <p class="form-subtitle">Set the owner, collaborators, and task brief. The assignment date is recorded automatically.</p>
+
+    <form id="create-task-form" class="task-form" novalidate>
+      <label for="task-name">Task name</label>
+      <input id="task-name" name="title" type="text" maxlength="120" placeholder="e.g. Prepare the launch plan" required>
+
+      <div class="task-form-row">
+        <div>
+          <label for="task-urgency">Urgency</label>
+          <select id="task-urgency" name="urgency">
+            <option value="red">Red — Critical</option>
+            <option value="yellow">Yellow — High</option>
+            <option value="blue" selected>Blue — Standard</option>
+          </select>
+        </div>
+        <div class="assigned-date-note">
+          <span class="field-label">Date assigned</span>
+          <span class="date-stamp"><span aria-hidden="true">◷</span> Set when created</span>
+        </div>
+      </div>
+
+      <label for="custom-progress-scale">Custom progress scale <span class="optional-label">Optional</span></label>
+      <input id="custom-progress-scale" name="customScale" type="text" maxlength="240" placeholder="Research, Draft, Review, Done">
+      <p class="field-help">Add ordered milestone labels separated by commas. The 0–100% progress bar is always included.</p>
+
+      <fieldset class="picker-fieldset">
+        <legend>Primary task handler <span class="required-mark">Required</span></legend>
+        <label class="visually-hidden" for="primary-handler-search">Search members for primary handler</label>
+        <input id="primary-handler-search" type="search" autocomplete="off" placeholder="Search members by name or email">
+        <div class="picker-results" id="primary-handler-results" role="listbox" aria-label="Primary task handler results"></div>
+        <div class="selected-member" id="primary-handler-selected" aria-live="polite">
+          <span class="selection-placeholder">Choose one member as the primary handler.</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="picker-fieldset">
+        <legend>Collaborators <span class="optional-label">Optional</span></legend>
+        <label class="visually-hidden" for="collaborator-search">Search members to add as collaborators</label>
+        <input id="collaborator-search" type="search" autocomplete="off" placeholder="Search members to add">
+        <div class="picker-results" id="collaborator-results" role="listbox" aria-label="Collaborator results"></div>
+        <div class="selected-collaborators" id="selected-collaborators"></div>
+      </fieldset>
+
+      <fieldset class="editor-fieldset">
+        <legend>Task brief <span class="optional-label">Optional</span></legend>
+        <div class="editor-toolbar" role="toolbar" aria-label="Task brief formatting">
+          <button type="button" data-editor-command="bold" aria-label="Bold"><strong>B</strong></button>
+          <button type="button" data-editor-command="italic" aria-label="Italic"><em>I</em></button>
+          <button type="button" data-editor-command="underline" aria-label="Underline"><u>U</u></button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button type="button" data-editor-command="insertUnorderedList" aria-label="Bulleted list">• List</button>
+          <button type="button" data-editor-command="insertOrderedList" aria-label="Numbered list">1. List</button>
+          <button type="button" data-editor-command="formatBlock" data-editor-value="h3" aria-label="Heading">Heading</button>
+        </div>
+        <div id="task-brief-editor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Task brief" data-placeholder="Write the task brief and any instructions here..."></div>
+      </fieldset>
+
+      <p class="form-message" id="create-task-message" role="status" aria-live="polite"></p>
+      <div class="task-form-actions">
+        <button class="secondary-button" type="button" id="cancel-create-task">Cancel</button>
+        <button class="primary-button" type="submit">Create task <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

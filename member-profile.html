@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Member profile | Progress Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="member-profile">
+  <header class="app-topbar">
+    <a class="app-brand" href="dashboard.html" aria-label="Progress Tracker dashboard">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>progress<span class="brand-light">tracker</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="profile.html">My profile</a>
+      <a class="nav-link active" href="team-members.html">Team Members</a>
+    </nav>
+    <div class="account-nav">
+      <span class="user-avatar" id="user-avatar" aria-hidden="true">T</span>
+      <span class="account-name" id="account-name">Team Lead</span>
+      <button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out">↗</button>
+    </div>
+  </header>
+
+  <main class="dashboard-main inspector-main">
+    <a class="back-link" href="team-members.html">← Back to Team Members</a>
+    <section class="profile-hero content-card">
+      <div class="profile-avatar" id="inspector-avatar">M</div>
+      <div class="profile-details">
+        <p class="eyebrow">Team member profile</p>
+        <h1 id="inspector-name">Member profile</h1>
+        <p class="profile-email" id="inspector-email"></p>
+      </div>
+      <span class="role-badge" id="inspector-role">Team member</span>
+    </section>
+
+    <section class="lead-metrics inspector-metrics" aria-label="Member task summary">
+      <article class="metric-card"><span>Active assignments</span><strong id="inspector-active-count">0</strong><small>Assigned and in progress</small></article>
+      <article class="metric-card"><span>Completed assignments</span><strong id="inspector-completed-count">0</strong><small>Across all cycles</small></article>
+      <article class="metric-card"><span>Collaborator tasks</span><strong id="inspector-collaborator-count">0</strong><small>Current and completed</small></article>
+    </section>
+
+    <div class="inspector-grid">
+      <section class="content-card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Current work</p><h2>Active assignments</h2></div>
+          <span class="count-pill" id="inspector-active-pill">0</span>
+        </div>
+        <div class="inspector-task-list" id="inspector-active-tasks"></div>
+      </section>
+      <section class="content-card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Completed work</p><h2>Completed assignments</h2></div>
+          <span class="count-pill" id="inspector-completed-pill">0</span>
+        </div>
+        <div class="inspector-task-list" id="inspector-completed-tasks"></div>
+      </section>
+      <section class="content-card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Contributions</p><h2>Member activity</h2></div>
+        </div>
+        <div class="inspector-history-list" id="inspector-activity"></div>
+      </section>
+      <section class="content-card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Team lead actions</p><h2>Task audit history</h2></div>
+        </div>
+        <div class="inspector-history-list" id="inspector-audit"></div>
+      </section>
+    </div>
+    <p class="dashboard-error" id="inspector-error" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

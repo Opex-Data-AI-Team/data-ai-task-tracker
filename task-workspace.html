@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Task workspace | Progress Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="task-workspace">
+  <header class="app-topbar">
+    <a class="app-brand" href="dashboard.html" aria-label="Progress Tracker dashboard">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>progress<span class="brand-light">tracker</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="profile.html">My profile</a>
+      <a class="nav-link lead-only-nav" id="lead-directory-link" href="team-members.html" hidden>Team Members</a>
+    </nav>
+    <div class="account-nav">
+      <span class="user-avatar" id="user-avatar" aria-hidden="true">M</span>
+      <span class="account-name" id="account-name">Member</span>
+      <button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out">↗</button>
+    </div>
+  </header>
+
+  <main class="task-workspace-main">
+    <a class="back-link" href="dashboard.html">← Back to dashboard</a>
+    <section class="task-workspace-header content-card">
+      <div class="task-workspace-title">
+        <p class="eyebrow" id="workspace-role">Task workspace</p>
+        <h1 id="workspace-task-title">Task</h1>
+        <p class="workspace-meta" id="workspace-task-meta"></p>
+      </div>
+      <div class="workspace-badges">
+        <span class="urgency-badge" id="workspace-urgency">Standard</span>
+        <span class="task-state" id="workspace-task-status">Assigned</span>
+        <span class="cycle-badge" id="workspace-cycle">v1</span>
+      </div>
+    </section>
+
+    <div class="task-workspace-grid" id="task-workspace-grid">
+      <div class="workspace-main-column">
+        <section class="content-card lead-task-controls" id="lead-task-controls" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Team lead controls</p>
+              <h2>Manage task</h2>
+            </div>
+          </div>
+          <label for="lead-task-urgency">Urgency</label>
+          <select id="lead-task-urgency">
+            <option value="red">Red — Critical</option>
+            <option value="yellow">Yellow — High</option>
+            <option value="blue">Blue — Standard</option>
+          </select>
+          <div class="lead-control-block">
+            <label for="lead-handler-search">Primary handler</label>
+            <div class="current-assignee" id="current-assignee"></div>
+            <input id="lead-handler-search" type="search" autocomplete="off" placeholder="Search a new primary handler">
+            <div class="picker-results" id="lead-handler-results" role="listbox" aria-label="Primary handler results"></div>
+          </div>
+          <div class="lead-control-block">
+            <label for="lead-collaborator-search">Collaborators</label>
+            <div class="lead-collaborator-list" id="lead-collaborator-list"></div>
+            <input id="lead-collaborator-search" type="search" autocomplete="off" placeholder="Search members to add">
+            <div class="picker-results" id="lead-collaborator-results" role="listbox" aria-label="Collaborator results"></div>
+          </div>
+          <button class="danger-button" id="delete-task-open" type="button">Delete task</button>
+          <p class="form-message" id="lead-control-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="content-card task-document-panel" id="task-brief-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Task document</p>
+              <h2 id="document-task-title">Task brief</h2>
+            </div>
+            <button class="secondary-button print-brief-button" id="download-brief-pdf" type="button">Download as PDF</button>
+          </div>
+          <p class="print-hint">Your browser’s print dialog lets you save this brief as a PDF.</p>
+          <article class="document-body" id="task-brief-content"></article>
+        </section>
+
+        <section class="content-card progress-panel" id="progress-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Shared task progress</p>
+              <h2>Update progress</h2>
+            </div>
+            <strong class="progress-current" id="current-progress">0%</strong>
+          </div>
+          <p class="section-description">Progress updates are saved with your name and timestamp.</p>
+          <form id="progress-form" class="workspace-form">
+            <label for="progress-range">Overall progress</label>
+            <div class="range-control">
+              <input id="progress-range" type="range" min="0" max="100" step="1" value="0">
+              <input id="progress-number" type="number" min="0" max="100" step="1" value="0" aria-label="Progress percentage">
+              <span>%</span>
+            </div>
+            <div id="custom-progress-control" hidden>
+              <label for="custom-progress-value">Custom milestone <span class="optional-label">Optional</span></label>
+              <select id="custom-progress-value">
+                <option value="">Choose a milestone</option>
+              </select>
+            </div>
+            <button class="primary-button workspace-submit" type="submit">Save progress</button>
+          </form>
+
+          <div class="completion-actions" id="completion-actions">
+            <button class="complete-button" id="mark-completed" type="button" hidden>✓ Mark completed</button>
+            <button class="primary-button workspace-submit" id="start-new-cycle" type="button" hidden>Start another cycle</button>
+            <p class="completion-lock" id="completion-lock" hidden>Only the primary task handler can mark this task completed.</p>
+          </div>
+          <p class="form-message" id="workspace-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="content-card blockers-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Needs attention</p>
+              <h2>Issues &amp; blockers</h2>
+            </div>
+            <span class="blocker-count" id="blocker-count">0 active</span>
+          </div>
+          <div class="blocker-list" id="workspace-blockers"></div>
+          <form id="blocker-form" class="workspace-form issue-form">
+            <label for="blocker-message">Report an issue or blocker</label>
+            <textarea id="blocker-message" rows="3" maxlength="2000" placeholder="Describe what's blocking the work..." required></textarea>
+            <button class="issue-button" type="submit">⚑ Report blocker</button>
+          </form>
+        </section>
+      </div>
+
+      <aside class="workspace-side-column">
+        <section class="content-card notes-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Team updates</p>
+              <h2>Progress notes</h2>
+            </div>
+          </div>
+          <form id="note-form" class="workspace-form note-form">
+            <label for="note-message">Add a progress note</label>
+            <textarea id="note-message" rows="3" maxlength="2000" placeholder="Share a helpful update with the team..." required></textarea>
+            <button class="secondary-button" type="submit">Post progress note</button>
+          </form>
+          <div class="task-update-list" id="task-update-list" aria-live="polite"></div>
+        </section>
+
+        <section class="content-card progress-history-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Change log</p>
+              <h2>Progress history</h2>
+            </div>
+          </div>
+          <div class="progress-history-list" id="progress-history-list"></div>
+        </section>
+
+        <section class="content-card cycle-history-panel" id="cycle-history-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Previous rounds</p>
+              <h2>Cycle history</h2>
+            </div>
+          </div>
+          <div class="cycle-history-list" id="cycle-history-list"></div>
+        </section>
+        <section class="content-card task-audit-panel" id="task-audit-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Management history</p>
+              <h2>Task audit history</h2>
+            </div>
+          </div>
+          <div class="task-audit-list" id="task-audit-list"></div>
+        </section>
+      </aside>
+    </div>
+    <p class="dashboard-error" id="task-workspace-error" role="status" aria-live="polite"></p>
+  </main>
+  <dialog class="lead-dialog delete-task-dialog" id="delete-task-dialog" aria-labelledby="delete-task-title">
+    <form class="dialog-close-form" method="dialog">
+      <button class="dialog-close" type="submit" aria-label="Close dialog">×</button>
+    </form>
+    <p class="eyebrow">Permanent action</p>
+    <h2 id="delete-task-title">Delete this task?</h2>
+    <p class="form-subtitle">The task will be removed from team views. Its deletion will remain in the audit history.</p>
+    <p class="delete-task-name" id="delete-task-name"></p>
+    <div class="task-form-actions">
+      <button class="secondary-button" id="cancel-delete-task" type="button">Cancel</button>
+      <button class="danger-button" id="confirm-delete-task" type="button">Delete task</button>
+    </div>
+  </dialog>
+</body>
+</html>

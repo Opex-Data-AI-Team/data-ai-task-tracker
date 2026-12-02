@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Sign in | Progress Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="login">
+  <main class="auth-layout">
+    <section class="intro-panel" aria-label="Progress Tracker">
+      <a class="brand" href="index.html" aria-label="Progress Tracker home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>progress<span class="brand-light">tracker</span></span>
+      </a>
+      <div class="intro-copy">
+        <p class="eyebrow">A clearer way to move forward</p>
+        <h1>Make progress<br>visible.</h1>
+        <p class="intro-description">Sign in to keep your work, updates, and team moving in the same direction.</p>
+      </div>
+      <div class="intro-footer">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>One step at a time. One team at a time.</span>
+      </div>
+      <div class="decor decor-one" aria-hidden="true"></div>
+      <div class="decor decor-two" aria-hidden="true"></div>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-wrap">
+        <div class="mobile-brand">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>progress<span class="brand-light">tracker</span></span>
+        </div>
+        <div class="form-heading">
+          <p class="eyebrow">Welcome back</p>
+          <h2>Sign in to your account</h2>
+          <p class="form-subtitle">Enter your details below to continue.</p>
+        </div>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@company.com">
+
+          <div class="label-row">
+            <label for="login-password">Password</label>
+          </div>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+
+          <button class="primary-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="switch-form">New to Progress Tracker? <a href="signup.html">Create an account</a></p>
+        <p class="security-note"><span aria-hidden="true">⌑</span> You can continue without an account in this prototype.</p>
+      </div>
+      <footer class="page-footer">Progress Tracker <span>·</span> Sign in</footer>
+    </section>
+  </main>
+</body>
+</html>

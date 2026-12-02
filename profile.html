@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>My profile | Progress Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="profile">
+  <header class="app-topbar">
+    <a class="app-brand" href="dashboard.html" aria-label="Progress Tracker dashboard">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>progress<span class="brand-light">tracker</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link active" href="profile.html">My profile</a>
+      <a class="nav-link lead-only-nav" id="lead-directory-link" href="team-members.html" hidden>Team Members</a>
+    </nav>
+    <div class="account-nav">
+      <span class="user-avatar" id="user-avatar" aria-hidden="true">M</span>
+      <span class="account-name" id="account-name">Member</span>
+      <button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out">↗</button>
+    </div>
+  </header>
+
+  <main class="dashboard-main profile-main">
+    <a class="back-link" href="dashboard.html">← Back to dashboard</a>
+    <section class="profile-hero content-card">
+      <div class="profile-avatar" id="profile-avatar">M</div>
+      <div class="profile-details">
+        <p class="eyebrow">Personal profile</p>
+        <h1 id="profile-name">Your profile</h1>
+        <p class="profile-email" id="profile-email"></p>
+      </div>
+      <span class="role-badge" id="profile-role">Team member</span>
+    </section>
+    <div class="profile-grid">
+      <section class="content-card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Your workspace</p><h2>My tasks</h2></div>
+          <span class="count-pill" id="profile-task-count">0</span>
+        </div>
+        <div class="profile-task-list" id="profile-task-list"></div>
+      </section>
+      <section class="content-card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Your history</p><h2>Recent activity</h2></div>
+        </div>
+        <div class="updates-list" id="profile-activity"></div>
+      </section>
+    </div>
+    <p class="dashboard-error" id="profile-error" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
