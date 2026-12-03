@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f7fb">
   <title>Sign in | Progress Tracker</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body data-page="login">
@@ -47,14 +48,17 @@
           <div class="label-row">
             <label for="login-password">Password</label>
           </div>
-          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+          <div class="password-input-wrap">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+            <button class="password-toggle" type="button" data-password-toggle aria-controls="login-password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
 
           <button class="primary-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
           <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
         </form>
 
         <p class="switch-form">New to Progress Tracker? <a href="signup.html">Create an account</a></p>
-        <p class="security-note"><span aria-hidden="true">⌑</span> You can continue without an account in this prototype.</p>
+        <p class="security-note"><span aria-hidden="true">⌑</span> Sign in with your team workspace account.</p>
       </div>
       <footer class="page-footer">Progress Tracker <span>·</span> Sign in</footer>
     </section>

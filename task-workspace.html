@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f7fb">
   <title>Task workspace | Progress Tracker</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body data-page="task-workspace">
@@ -82,6 +83,7 @@
           </div>
           <p class="print-hint">Your browser’s print dialog lets you save this brief as a PDF.</p>
           <article class="document-body" id="task-brief-content"></article>
+          <div class="task-brief-attachments" id="task-brief-attachments" hidden></div>
         </section>
 
         <section class="content-card progress-panel" id="progress-panel">

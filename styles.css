@@ -248,6 +248,34 @@ a {
   border-color: #cc5862;
 }
 
+.password-input-wrap {
+  position: relative;
+}
+
+.auth-form .password-input-wrap > input {
+  padding-right: 68px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: #31568e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.password-toggle:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid #5377b6;
+  outline-offset: 2px;
+}
+
 .label-row {
   display: flex;
   justify-content: space-between;
@@ -370,6 +398,7 @@ a:focus-visible {
     background: #e8eef7;
     color: #31568e;
   }
+
 }
 
 @media (max-width: 420px) {
@@ -1756,6 +1785,37 @@ a:focus-visible {
 .document-body a {
   color: #31568e;
   text-decoration: underline;
+}
+
+.task-brief-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e4e9f1;
+}
+
+.task-brief-attachments a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #dfe5ee;
+  border-radius: 7px;
+  color: #31568e;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.task-brief-attachments a:hover {
+  background: #f5f7fb;
+}
+
+.task-brief-attachments .form-message {
+  width: 100%;
+  margin: 0;
 }
 
 .progress-current {

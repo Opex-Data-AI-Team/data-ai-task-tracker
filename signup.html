@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f7fb">
   <title>Create account | Progress Tracker</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body data-page="signup">
@@ -48,14 +49,17 @@
           <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
 
           <label for="signup-password">Password</label>
-          <input id="signup-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+          <div class="password-input-wrap">
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+            <button class="password-toggle" type="button" data-password-toggle aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
 
           <button class="primary-button" type="submit">Create account <span aria-hidden="true">→</span></button>
           <p class="form-message" id="signup-message" role="status" aria-live="polite"></p>
         </form>
 
         <p class="switch-form">Already have an account? <a href="index.html">Sign in</a></p>
-        <p class="security-note"><span aria-hidden="true">⌑</span> Accounts are saved in this browser for this prototype.</p>
+        <p class="security-note"><span aria-hidden="true">⌑</span> Your account is managed by the shared team workspace.</p>
       </div>
       <footer class="page-footer">Progress Tracker <span>·</span> Create account</footer>
     </section>

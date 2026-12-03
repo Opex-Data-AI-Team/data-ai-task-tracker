@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f7fb">
   <title>Dashboard | Progress Tracker</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body data-page="dashboard">
@@ -18,7 +19,7 @@
       <a class="nav-link active" href="dashboard.html">Dashboard</a>
       <a class="nav-link" href="profile.html">My profile</a>
       <a class="nav-link lead-only-nav" id="lead-directory-link" href="team-members.html" hidden>Team Members</a>
-      <button class="nav-lead-button" id="team-lead-open" type="button">Team Lead Login</button>
+      <button class="nav-lead-button" id="team-lead-open" type="button">Team Lead Access</button>
     </nav>
     <div class="account-nav">
       <span class="user-avatar" id="user-avatar" aria-hidden="true">M</span>
@@ -97,25 +98,20 @@
     <p class="dashboard-error" id="dashboard-error" role="status" aria-live="polite"></p>
   </main>
 
-  <dialog class="lead-dialog" id="team-lead-dialog" aria-labelledby="lead-dialog-title">
+  <dialog class="lead-dialog" id="team-lead-modal" aria-labelledby="lead-dialog-title">
     <form class="dialog-close-form" method="dialog">
       <button class="dialog-close" type="submit" aria-label="Close dialog">×</button>
     </form>
     <div class="dialog-icon" aria-hidden="true">↗</div>
     <p class="eyebrow">Restricted access</p>
-    <h2 id="lead-dialog-title">Team Lead Login</h2>
-    <p class="form-subtitle">Enter the team lead credentials and secret code to open the full team overview.</p>
-    <form id="lead-login-form" class="auth-form dialog-form" novalidate>
-      <label for="lead-email">Email address</label>
-      <input id="lead-email" name="email" type="email" autocomplete="username" placeholder="Team Lead email" required>
-      <label for="lead-password">Password</label>
-      <input id="lead-password" name="password" type="password" autocomplete="current-password" placeholder="Team Lead password" required>
-      <label for="lead-code">Team Lead Secret Code</label>
-      <input id="lead-code" name="code" type="password" autocomplete="off" placeholder="Enter secret code" required>
-      <button class="primary-button" type="submit">Open Team Lead Dashboard <span aria-hidden="true">→</span></button>
-      <p class="form-message" id="lead-message" role="status" aria-live="polite"></p>
+    <h2 id="lead-dialog-title">Activate Team Lead Access</h2>
+    <p class="form-subtitle">Enter the team lead access code for your signed-in account.</p>
+    <form id="team-lead-form" class="auth-form dialog-form" novalidate>
+      <label for="lead-code">Team Lead access code</label>
+      <input id="lead-code" name="code" type="password" autocomplete="off" placeholder="Enter access code" required>
+      <button class="primary-button" type="submit">Verify code and activate access <span aria-hidden="true">→</span></button>
+      <p class="form-message" id="team-lead-message" role="status" aria-live="polite"></p>
     </form>
-    <p class="demo-hint">Prototype access: <strong>lead@progresstracker.local</strong> · <strong>LeadDemo123!</strong> · code <strong>LEAD-2026</strong></p>
   </dialog>
 
   <dialog class="task-dialog" id="create-task-dialog" aria-labelledby="create-task-title">
@@ -180,6 +176,14 @@
         </div>
         <div id="task-brief-editor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Task brief" data-placeholder="Write the task brief and any instructions here..."></div>
       </fieldset>
+
+      <label for="task-brief-pdf">Attach a PDF <span class="optional-label">Optional</span></label>
+      <input id="task-brief-pdf" name="briefPdf" type="file" accept=".pdf,application/pdf">
+      <p class="field-help">PDF only, up to 10 MB. This file is stored privately for task participants.</p>
+
+      <label for="task-google-doc-url">Google Docs link <span class="optional-label">Optional</span></label>
+      <input id="task-google-doc-url" name="googleDocUrl" type="url" maxlength="2048" placeholder="https://docs.google.com/document/d/...">
+      <p class="field-help">You can add a PDF, a Google Docs link, or both. Make sure the document is shared with your team.</p>
 
       <p class="form-message" id="create-task-message" role="status" aria-live="polite"></p>
       <div class="task-form-actions">
