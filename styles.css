@@ -1,8 +1,8 @@
 :root {
   color-scheme: light;
   font-family: "DM Sans", sans-serif;
-  color: #17243b;
-  background: #f5f7fb;
+  color: #1d332f;
+  background: #f3f6f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -48,7 +48,7 @@ a {
   padding: 38px 42px 32px;
   border-radius: 20px;
   color: #f7f9ff;
-  background: linear-gradient(145deg, #162743 0%, #233d67 54%, #315084 100%);
+  background: linear-gradient(145deg, #183d3a 0%, #245650 54%, #34766b 100%);
 }
 
 .brand,
@@ -68,7 +68,7 @@ a {
 }
 
 .brand-light {
-  color: #a9bad5;
+  color: #bdd2ca;
   font-weight: 500;
 }
 
@@ -96,14 +96,14 @@ a {
 .eyebrow {
   margin: 0 0 15px;
   color: #7084a5;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
 
 .intro-panel .eyebrow {
-  color: #a9bddf;
+  color: #b7d2ca;
 }
 
 .intro-copy h1 {
@@ -118,7 +118,7 @@ a {
 .intro-description {
   max-width: 340px;
   margin: 22px 0 0;
-  color: #c1cde0;
+  color: #c8d7d1;
   font-size: 15px;
   line-height: 1.8;
 }
@@ -129,8 +129,8 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #c1cde0;
-  font-size: 12px;
+  color: #c8d7d1;
+  font-size: 13px;
 }
 
 .status-dot {
@@ -180,7 +180,7 @@ a {
 
 .mobile-brand {
   display: none;
-  color: #17243b;
+  color: #1d332f;
 }
 
 .form-heading {
@@ -201,7 +201,7 @@ a {
 
 .form-subtitle {
   margin: 9px 0 0;
-  color: #78859a;
+  color: #667b72;
   font-size: 14px;
 }
 
@@ -212,8 +212,8 @@ a {
 
 .auth-form label {
   margin: 0 0 8px;
-  color: #35435a;
-  font-size: 12px;
+  color: #42564f;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -226,22 +226,22 @@ a {
   height: 48px;
   margin: 0 0 20px;
   padding: 0 14px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 8px;
   outline: none;
   background: #fff;
-  color: #17243b;
+  color: #1d332f;
   font-size: 14px;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .auth-form input::placeholder {
-  color: #a4adba;
+  color: #788a82;
 }
 
 .auth-form input:focus {
-  border-color: #5377b6;
-  box-shadow: 0 0 0 3px rgb(83 119 182 / 13%);
+  border-color: #478276;
+  box-shadow: 0 0 0 3px rgb(71 130 118 / 13%);
 }
 
 .auth-form input[aria-invalid="true"] {
@@ -263,16 +263,16 @@ a {
   padding: 2px 4px;
   border: 0;
   background: transparent;
-  color: #31568e;
+  color: #28645d;
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .password-toggle:focus-visible {
   border-radius: 4px;
-  outline: 2px solid #5377b6;
+  outline: 2px solid #478276;
   outline-offset: 2px;
 }
 
@@ -290,7 +290,7 @@ a {
   margin-top: 3px;
   border: 0;
   border-radius: 8px;
-  background: #31568e;
+  background: #28645d;
   color: #fff;
   cursor: pointer;
   font-size: 14px;
@@ -299,7 +299,7 @@ a {
 }
 
 .primary-button:hover {
-  background: #264879;
+  background: #1d4f4b;
 }
 
 .primary-button:active {
@@ -308,7 +308,7 @@ a {
 
 .primary-button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #7da2dd;
+  outline: 3px solid #82ada2;
   outline-offset: 3px;
 }
 
@@ -321,7 +321,7 @@ a:focus-visible {
   min-height: 18px;
   margin: 12px 0 0;
   color: #ad3c49;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -331,13 +331,13 @@ a:focus-visible {
 
 .switch-form {
   margin: 18px 0 0;
-  color: #78859a;
+  color: #667b72;
   font-size: 13px;
   text-align: center;
 }
 
 .switch-form a {
-  color: #31568e;
+  color: #28645d;
   font-weight: 700;
   text-decoration: none;
 }
@@ -349,7 +349,7 @@ a:focus-visible {
 .security-note {
   margin: 42px 0 0;
   color: #9aa4b3;
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -361,7 +361,7 @@ a:focus-visible {
 .page-footer {
   width: 100%;
   color: #a1aab8;
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -394,9 +394,9 @@ a:focus-visible {
   }
 
   .mobile-brand .brand-mark {
-    border-color: #dce4ef;
-    background: #e8eef7;
-    color: #31568e;
+    border-color: #d5e1db;
+    background: #e5efea;
+    color: #28645d;
   }
 
 }
@@ -437,7 +437,7 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #17243b;
+  color: #1d332f;
   font-family: "Manrope", sans-serif;
   font-size: 15px;
   font-weight: 800;
@@ -447,9 +447,9 @@ a:focus-visible {
 }
 
 .app-brand .brand-mark {
-  border-color: #dce4ef;
-  background: #e8eef7;
-  color: #31568e;
+  border-color: #d5e1db;
+  background: #e5efea;
+  color: #28645d;
 }
 
 .app-brand .brand-light {
@@ -470,7 +470,7 @@ a:focus-visible {
   align-items: center;
   height: 100%;
   border-bottom: 2px solid transparent;
-  color: #77849a;
+  color: #667b72;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -478,32 +478,32 @@ a:focus-visible {
 
 .nav-link:hover,
 .nav-link.active {
-  border-bottom-color: #31568e;
+  border-bottom-color: #28645d;
   color: #263d60;
 }
 
 .nav-lead-button {
   padding: 9px 13px;
-  border: 1px solid #dce4ef;
+  border: 1px solid #d5e1db;
   border-radius: 7px;
   background: #fff;
-  color: #31568e;
+  color: #28645d;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .nav-lead-button:hover {
   border-color: #aebed5;
-  background: #f7f9fc;
+  background: #f2f6f3;
 }
 
 .account-nav {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #39475d;
-  font-size: 12px;
+  color: #42564f;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -516,8 +516,8 @@ a:focus-visible {
   place-items: center;
   border-radius: 50%;
   background: #e7eef8;
-  color: #31568e;
-  font-size: 12px;
+  color: #28645d;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -529,7 +529,7 @@ a:focus-visible {
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #77849a;
+  color: #667b72;
   cursor: pointer;
   font-size: 18px;
   transform: rotate(45deg);
@@ -537,7 +537,7 @@ a:focus-visible {
 
 .icon-button:hover {
   background: #f0f3f8;
-  color: #31568e;
+  color: #28645d;
 }
 
 .dashboard-main {
@@ -579,11 +579,11 @@ a:focus-visible {
   align-items: center;
   gap: 9px;
   padding: 9px 12px;
-  border: 1px solid #e3eaf3;
+  border: 1px solid #dce7e1;
   border-radius: 30px;
   background: #fff;
   color: #6f7d92;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -608,20 +608,20 @@ a:focus-visible {
   flex-direction: column;
   min-height: 128px;
   padding: 19px 21px;
-  border: 1px solid #e6ebf2;
+  border: 1px solid #dfe8e3;
   border-radius: 11px;
   background: #fff;
 }
 
 .metric-card span {
-  color: #718096;
-  font-size: 12px;
+  color: #63786f;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .metric-card strong {
   margin-top: 5px;
-  color: #1d2c43;
+  color: #243b36;
   font-family: "Manrope", sans-serif;
   font-size: 29px;
   letter-spacing: -1px;
@@ -629,8 +629,8 @@ a:focus-visible {
 
 .metric-card small {
   margin-top: auto;
-  color: #9aa5b4;
-  font-size: 11px;
+  color: #6d8077;
+  font-size: 13px;
 }
 
 .dashboard-grid {
@@ -643,7 +643,7 @@ a:focus-visible {
 .content-card {
   min-width: 0;
   padding: 24px;
-  border: 1px solid #e6ebf2;
+  border: 1px solid #dfe8e3;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 5px 18px rgb(28 49 81 / 3%);
@@ -658,7 +658,7 @@ a:focus-visible {
 
 .section-heading h2 {
   margin: 0;
-  color: #1d2c43;
+  color: #243b36;
   font-family: "Manrope", sans-serif;
   font-size: 18px;
   font-weight: 700;
@@ -667,8 +667,8 @@ a:focus-visible {
 
 .section-description {
   margin: 9px 0 18px;
-  color: #8a96a8;
-  font-size: 12px;
+  color: #657a72;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -679,9 +679,9 @@ a:focus-visible {
   place-items: center;
   padding: 0 8px;
   border-radius: 20px;
-  background: #edf2f8;
+  background: #eaf2ed;
   color: #526883;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -692,9 +692,9 @@ a:focus-visible {
 
 .task-item {
   padding: 16px 17px;
-  border: 1px solid #e9edf3;
+  border: 1px solid #e2eae5;
   border-radius: 9px;
-  background: #fcfdff;
+  background: #fbfdfb;
 }
 
 .task-item-top,
@@ -710,7 +710,7 @@ a:focus-visible {
 
 .task-owner {
   color: #758196;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -736,14 +736,14 @@ a:focus-visible {
 
 .task-state {
   color: #738198;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: capitalize;
 }
 
 .task-item h3 {
   margin: 11px 0 15px;
-  color: #26354c;
+  color: #30463f;
   font-family: "Manrope", sans-serif;
   font-size: 14px;
   font-weight: 700;
@@ -753,8 +753,8 @@ a:focus-visible {
   display: flex;
   justify-content: space-between;
   margin-bottom: 7px;
-  color: #8995a7;
-  font-size: 10px;
+  color: #697d74;
+  font-size: 13px;
 }
 
 .progress-label strong {
@@ -782,7 +782,7 @@ a:focus-visible {
   border-radius: 0 5px 5px 0;
   background: #fff7f4;
   color: #966050;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -792,8 +792,8 @@ a:focus-visible {
 
 .task-updated {
   margin: 10px 0 0;
-  color: #9aa5b4;
-  font-size: 10px;
+  color: #6d8077;
+  font-size: 13px;
 }
 
 .people-list {
@@ -805,7 +805,7 @@ a:focus-visible {
   align-items: center;
   gap: 10px;
   padding: 12px 0;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid #e8efeb;
 }
 
 .person-info {
@@ -816,21 +816,21 @@ a:focus-visible {
 
 .person-info strong {
   overflow: hidden;
-  color: #35435a;
-  font-size: 12px;
+  color: #42564f;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .person-info small {
-  color: #929eae;
-  font-size: 10px;
+  color: #657a72;
+  font-size: 13px;
 }
 
 .you-label {
   margin-left: auto;
   color: #6d82a2;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -846,7 +846,7 @@ a:focus-visible {
   display: flex;
   gap: 11px;
   padding: 13px 0;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid #e8efeb;
 }
 
 .update-marker {
@@ -860,20 +860,20 @@ a:focus-visible {
 
 .update-copy p {
   margin: 0;
-  color: #65738a;
-  font-size: 12px;
+  color: #556c64;
+  font-size: 13px;
   line-height: 1.6;
 }
 
 .update-copy strong {
-  color: #34445c;
+  color: #3d534b;
 }
 
 .update-copy time {
   display: block;
   margin-top: 4px;
   color: #a0a9b6;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .empty-state {
@@ -882,13 +882,13 @@ a:focus-visible {
   border: 1px dashed #dfe6ef;
   border-radius: 8px;
   color: #8793a5;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
 .dashboard-error {
   color: #ad3c49;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .lead-dialog {
@@ -896,10 +896,10 @@ a:focus-visible {
   width: min(460px, calc(100% - 32px));
   max-height: min(90vh, 760px);
   padding: 30px;
-  border: 1px solid #e4e9f1;
+  border: 1px solid #dce7e1;
   border-radius: 14px;
   background: #fff;
-  color: #17243b;
+  color: #1d332f;
   box-shadow: 0 25px 80px rgb(21 38 62 / 24%);
 }
 
@@ -919,8 +919,8 @@ a:focus-visible {
   height: 32px;
   border: 0;
   border-radius: 50%;
-  background: #f1f4f8;
-  color: #78859a;
+  background: #edf3ef;
+  color: #667b72;
   cursor: pointer;
   font-size: 22px;
   line-height: 1;
@@ -933,8 +933,8 @@ a:focus-visible {
   margin-bottom: 21px;
   place-items: center;
   border-radius: 11px;
-  background: #edf2f8;
-  color: #31568e;
+  background: #eaf2ed;
+  color: #28645d;
   font-size: 20px;
   transform: rotate(-45deg);
 }
@@ -959,14 +959,14 @@ a:focus-visible {
   margin: 15px 0 0;
   padding: 11px 12px;
   border-radius: 7px;
-  background: #f5f7fb;
+  background: #f3f6f3;
   color: #7d899b;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
 .demo-hint strong {
-  color: #52647e;
+  color: #58726a;
 }
 
 .profile-main {
@@ -977,13 +977,13 @@ a:focus-visible {
   display: inline-block;
   margin: 0 0 19px;
   color: #647995;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .back-link:hover {
-  color: #31568e;
+  color: #28645d;
 }
 
 .profile-hero {
@@ -1001,8 +1001,8 @@ a:focus-visible {
   height: 68px;
   place-items: center;
   border-radius: 50%;
-  background: #e8eef7;
-  color: #31568e;
+  background: #e5efea;
+  color: #28645d;
   font-family: "Manrope", sans-serif;
   font-size: 25px;
   font-weight: 700;
@@ -1019,16 +1019,16 @@ a:focus-visible {
 .profile-email {
   margin: 5px 0 0;
   color: #8692a3;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .role-badge {
   margin-left: auto;
   padding: 8px 11px;
   border-radius: 20px;
-  background: #edf2f8;
+  background: #eaf2ed;
   color: #617895;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1063,7 +1063,7 @@ a:focus-visible {
   }
 
   .nav-link {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .app-topbar {
@@ -1099,7 +1099,7 @@ a:focus-visible {
 
   .nav-lead-button {
     padding: 8px 9px;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .dashboard-main {
@@ -1164,7 +1164,7 @@ a:focus-visible {
 .create-task-open {
   min-height: 40px;
   padding: 0 15px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .task-dialog {
@@ -1173,10 +1173,10 @@ a:focus-visible {
   max-height: min(92vh, 900px);
   overflow: auto;
   padding: 30px;
-  border: 1px solid #e4e9f1;
+  border: 1px solid #dce7e1;
   border-radius: 14px;
   background: #fff;
-  color: #17243b;
+  color: #1d332f;
   box-shadow: 0 25px 80px rgb(21 38 62 / 24%);
 }
 
@@ -1204,8 +1204,8 @@ a:focus-visible {
 .task-form > label,
 .task-form-row label {
   margin: 0 0 8px;
-  color: #35435a;
-  font-size: 12px;
+  color: #42564f;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1214,24 +1214,24 @@ a:focus-visible {
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 7px;
   outline: none;
   background: #fff;
   color: #27374f;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .task-form input::placeholder,
 .rich-editor:empty::before {
-  color: #a4adba;
+  color: #788a82;
 }
 
 .task-form input:focus,
 .task-form select:focus,
 .rich-editor:focus {
-  border-color: #5377b6;
-  box-shadow: 0 0 0 3px rgb(83 119 182 / 13%);
+  border-color: #478276;
+  box-shadow: 0 0 0 3px rgb(71 130 118 / 13%);
 }
 
 .task-form input[type="search"] {
@@ -1257,8 +1257,8 @@ a:focus-visible {
 .field-label {
   display: block;
   margin-bottom: 8px;
-  color: #35435a;
-  font-size: 12px;
+  color: #42564f;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1270,15 +1270,15 @@ a:focus-visible {
   padding: 0 12px;
   border: 1px solid #e5eaf1;
   border-radius: 7px;
-  background: #f8fafd;
+  background: #f5f8f6;
   color: #738198;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .field-help {
   margin: 7px 0 17px;
-  color: #929eae;
-  font-size: 10px;
+  color: #657a72;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -1286,7 +1286,7 @@ a:focus-visible {
 .required-mark {
   margin-left: 5px;
   color: #93a0b0;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -1305,8 +1305,8 @@ a:focus-visible {
 .picker-fieldset legend,
 .editor-fieldset legend {
   margin-bottom: 9px;
-  color: #35435a;
-  font-size: 12px;
+  color: #42564f;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1314,9 +1314,9 @@ a:focus-visible {
   display: grid;
   max-height: 170px;
   overflow: auto;
-  border-right: 1px solid #e6ebf2;
-  border-bottom: 1px solid #e6ebf2;
-  border-left: 1px solid #e6ebf2;
+  border-right: 1px solid #dfe8e3;
+  border-bottom: 1px solid #dfe8e3;
+  border-left: 1px solid #dfe8e3;
   border-radius: 0 0 7px 7px;
 }
 
@@ -1327,8 +1327,8 @@ a:focus-visible {
 .picker-empty {
   margin: 0;
   padding: 11px;
-  color: #929eae;
-  font-size: 10px;
+  color: #657a72;
+  font-size: 13px;
 }
 
 .member-option {
@@ -1339,14 +1339,14 @@ a:focus-visible {
   border: 0;
   border-top: 1px solid #edf1f5;
   background: #fff;
-  color: #35435a;
+  color: #42564f;
   cursor: pointer;
   text-align: left;
 }
 
 .member-option:hover,
 .member-option:focus-visible {
-  background: #f4f7fb;
+  background: #eef4f0;
 }
 
 .member-option-initial {
@@ -1356,9 +1356,9 @@ a:focus-visible {
   height: 26px;
   place-items: center;
   border-radius: 50%;
-  background: #e8eef7;
-  color: #31568e;
-  font-size: 10px;
+  background: #e5efea;
+  color: #28645d;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1370,7 +1370,7 @@ a:focus-visible {
 
 .member-option-copy strong {
   overflow: hidden;
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1378,7 +1378,7 @@ a:focus-visible {
 .member-option-copy small {
   overflow: hidden;
   color: #8d99a9;
-  font-size: 10px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1390,7 +1390,7 @@ a:focus-visible {
 
 .selection-placeholder {
   color: #98a3b1;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .selected-person-chip,
@@ -1401,7 +1401,7 @@ a:focus-visible {
   padding: 8px 10px;
   border: 1px solid #e4eaf2;
   border-radius: 7px;
-  background: #f8fafd;
+  background: #f5f8f6;
 }
 
 .selected-person-chip {
@@ -1411,14 +1411,14 @@ a:focus-visible {
 .selected-person-chip strong,
 .collaborator-name {
   color: #3b4b62;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .selected-person-chip small {
   display: block;
   margin-top: 2px;
   color: #8d99a9;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .selected-collaborators {
@@ -1440,7 +1440,7 @@ a:focus-visible {
   min-height: 34px !important;
   padding: 0 9px !important;
   background: #fff !important;
-  font-size: 10px !important;
+  font-size: 13px !important;
 }
 
 .remove-collaborator {
@@ -1464,10 +1464,10 @@ a:focus-visible {
   flex-wrap: wrap;
   gap: 5px;
   padding: 7px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-bottom: 0;
   border-radius: 7px 7px 0 0;
-  background: #f8fafd;
+  background: #f5f8f6;
 }
 
 .editor-toolbar button {
@@ -1476,13 +1476,13 @@ a:focus-visible {
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #52647e;
+  color: #58726a;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .editor-toolbar button:hover {
-  background: #e8eef7;
+  background: #e5efea;
 }
 
 .toolbar-divider {
@@ -1497,11 +1497,11 @@ a:focus-visible {
   max-height: 320px;
   overflow: auto;
   padding: 12px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 0 0 7px 7px;
   outline: none;
-  color: #35435a;
-  font-size: 12px;
+  color: #42564f;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -1531,11 +1531,11 @@ a:focus-visible {
 .secondary-button {
   min-height: 43px;
   padding: 0 15px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .secondary-button {
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 7px;
   background: #fff;
   color: #69788e;
@@ -1544,7 +1544,7 @@ a:focus-visible {
 }
 
 .secondary-button:hover {
-  background: #f6f8fb;
+  background: #f2f6f3;
 }
 
 .visually-hidden {
@@ -1567,16 +1567,16 @@ a:focus-visible {
 .custom-scale-label {
   padding: 4px 7px;
   border-radius: 12px;
-  background: #edf2f8;
+  background: #eaf2ed;
   color: #6d7f98;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .task-collaborators,
 .task-assigned {
   margin: 9px 0 0;
-  color: #8995a7;
-  font-size: 10px;
+  color: #697d74;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1619,16 +1619,16 @@ a:focus-visible {
   min-width: 29px;
   padding: 4px 7px;
   border-radius: 12px;
-  background: #edf2f8;
+  background: #eaf2ed;
   color: #647995;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .task-role-label {
   margin: 8px 0 0;
   color: #6d82a2;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1637,8 +1637,8 @@ a:focus-visible {
   align-items: center;
   gap: 6px;
   margin-top: 13px;
-  color: #31568e;
-  font-size: 11px;
+  color: #28645d;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1672,7 +1672,7 @@ a:focus-visible {
 
 .task-workspace-title h1 {
   margin: 0;
-  color: #1d2c43;
+  color: #243b36;
   font-family: "Manrope", sans-serif;
   font-size: clamp(24px, 3vw, 34px);
   letter-spacing: -1.2px;
@@ -1681,8 +1681,8 @@ a:focus-visible {
 
 .workspace-meta {
   margin: 9px 0 0;
-  color: #8490a2;
-  font-size: 11px;
+  color: #657a72;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -1697,9 +1697,9 @@ a:focus-visible {
   min-height: 27px;
   padding: 0 9px;
   border-radius: 20px;
-  background: #edf2f8;
+  background: #eaf2ed;
   color: #607895;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1745,16 +1745,16 @@ a:focus-visible {
 
 .print-hint {
   margin: 12px 0 18px;
-  color: #9aa5b4;
-  font-size: 10px;
+  color: #6d8077;
+  font-size: 13px;
 }
 
 .document-body {
   min-height: 155px;
   padding: 19px;
-  border: 1px solid #e9edf3;
+  border: 1px solid #e2eae5;
   border-radius: 8px;
-  background: #fcfdff;
+  background: #fbfdfb;
   color: #394960;
   font-size: 13px;
   line-height: 1.8;
@@ -1779,11 +1779,11 @@ a:focus-visible {
   margin: 14px 0;
   padding: 4px 13px;
   border-left: 3px solid #93a9c7;
-  color: #718096;
+  color: #63786f;
 }
 
 .document-body a {
-  color: #31568e;
+  color: #28645d;
   text-decoration: underline;
 }
 
@@ -1793,7 +1793,7 @@ a:focus-visible {
   gap: 10px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid #e4e9f1;
+  border-top: 1px solid #dce7e1;
 }
 
 .task-brief-attachments a {
@@ -1801,16 +1801,16 @@ a:focus-visible {
   align-items: center;
   min-height: 38px;
   padding: 0 13px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 7px;
-  color: #31568e;
+  color: #28645d;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .task-brief-attachments a:hover {
-  background: #f5f7fb;
+  background: #f3f6f3;
 }
 
 .task-brief-attachments .form-message {
@@ -1819,7 +1819,7 @@ a:focus-visible {
 }
 
 .progress-current {
-  color: #31568e;
+  color: #28645d;
   font-family: "Manrope", sans-serif;
   font-size: 20px;
 }
@@ -1830,8 +1830,8 @@ a:focus-visible {
 }
 
 .workspace-form label {
-  color: #43536b;
-  font-size: 11px;
+  color: #4a6058;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1841,13 +1841,13 @@ a:focus-visible {
   width: 100%;
   min-height: 40px;
   padding: 9px 11px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 7px;
   outline: none;
   background: #fff;
-  color: #35435a;
+  color: #42564f;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .workspace-form textarea {
@@ -1859,12 +1859,12 @@ a:focus-visible {
 .workspace-form textarea:focus,
 .workspace-form select:focus,
 .workspace-form input:focus {
-  border-color: #5377b6;
-  box-shadow: 0 0 0 3px rgb(83 119 182 / 13%);
+  border-color: #478276;
+  box-shadow: 0 0 0 3px rgb(71 130 118 / 13%);
 }
 
 .workspace-form textarea::placeholder {
-  color: #a4adba;
+  color: #788a82;
 }
 
 .range-control {
@@ -1876,7 +1876,7 @@ a:focus-visible {
 
 .range-control input[type="range"] {
   width: 100%;
-  accent-color: #31568e;
+  accent-color: #28645d;
 }
 
 .range-control input[type="number"] {
@@ -1887,7 +1887,7 @@ a:focus-visible {
 
 .range-control > span {
   color: #748198;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 #custom-progress-control {
@@ -1900,7 +1900,7 @@ a:focus-visible {
   min-height: 41px;
   margin-top: 7px;
   padding: 0 15px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .completion-actions {
@@ -1918,7 +1918,7 @@ a:focus-visible {
   background: #f0faf5;
   color: #267c5c;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1929,7 +1929,7 @@ a:focus-visible {
 .completion-lock {
   margin: 0;
   color: #8d98a8;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -1944,7 +1944,7 @@ a:focus-visible {
   border-radius: 16px;
   background: #fff0ef;
   color: #ad5351;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1963,13 +1963,13 @@ a:focus-visible {
 
 .workspace-blocker strong {
   color: #985446;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .workspace-blocker p {
   margin: 7px 0;
   color: #765d58;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -1977,7 +1977,7 @@ a:focus-visible {
 .workspace-blocker time,
 .task-update-entry time {
   color: #a08d87;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .task-update-list,
@@ -1989,7 +1989,7 @@ a:focus-visible {
 
 .task-update-entry {
   padding: 12px 0;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid #e8efeb;
 }
 
 .task-update-entry.is-blocker {
@@ -2009,12 +2009,12 @@ a:focus-visible {
 
 .task-update-entry-top strong {
   color: #45556b;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .task-update-entry-top span {
   color: #8190a3;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2025,7 +2025,7 @@ a:focus-visible {
 .task-update-entry p {
   margin: 7px 0;
   color: #66748a;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -2035,7 +2035,7 @@ a:focus-visible {
   display: flex;
   gap: 10px;
   padding: 11px 0;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid #e8efeb;
 }
 
 .history-dot {
@@ -2049,25 +2049,25 @@ a:focus-visible {
 
 .history-entry strong {
   color: #45556b;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .history-entry p {
   margin: 4px 0;
   color: #728096;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .history-entry small,
 .cycle-history-entry small {
   color: #9ba5b3;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .cycle-history-entry {
   padding: 11px 0;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid #e8efeb;
 }
 
 .cycle-history-entry summary {
@@ -2076,7 +2076,7 @@ a:focus-visible {
   gap: 9px;
   color: #64738a;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .cycle-history-entry summary strong {
@@ -2086,7 +2086,7 @@ a:focus-visible {
 .cycle-history-entry p {
   margin: 9px 0 5px;
   color: #8490a1;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .task-workspace-error {
@@ -2160,9 +2160,9 @@ a:focus-visible {
   align-items: center;
   padding: 4px 7px;
   border-radius: 12px;
-  background: #edf2f8;
+  background: #eaf2ed;
   color: #647995;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2187,8 +2187,8 @@ a:focus-visible {
 
 .lead-task-controls > label,
 .lead-control-block > label {
-  color: #43536b;
-  font-size: 11px;
+  color: #4a6058;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2197,19 +2197,19 @@ a:focus-visible {
   width: 100%;
   min-height: 40px;
   padding: 0 11px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 7px;
   outline: none;
   background: #fff;
-  color: #35435a;
+  color: #42564f;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .lead-task-controls > select:focus,
 .lead-task-controls input:focus {
-  border-color: #5377b6;
-  box-shadow: 0 0 0 3px rgb(83 119 182 / 13%);
+  border-color: #478276;
+  box-shadow: 0 0 0 3px rgb(71 130 118 / 13%);
 }
 
 .lead-control-block {
@@ -2223,9 +2223,9 @@ a:focus-visible {
 .current-assignee {
   padding: 8px 10px;
   border-radius: 6px;
-  background: #f1f5fa;
+  background: #edf3ef;
   color: #546882;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2253,21 +2253,21 @@ a:focus-visible {
 
 .lead-collaborator-row strong {
   overflow: hidden;
-  color: #43536b;
-  font-size: 10px;
+  color: #4a6058;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .lead-collaborator-row small {
-  color: #9aa5b4;
-  font-size: 9px;
+  color: #6d8077;
+  font-size: 13px;
 }
 
 .lead-collaborator-row input {
   min-height: 33px;
   padding: 0 7px;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .danger-button {
@@ -2278,7 +2278,7 @@ a:focus-visible {
   background: #fff7f6;
   color: #b54d50;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2294,19 +2294,19 @@ a:focus-visible {
 
 .inspector-audit-entry {
   padding: 12px 0;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid #e8efeb;
 }
 
 .inspector-audit-entry > p {
   margin: 7px 0;
   color: #68778d;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
 .inspector-audit-entry > small {
   color: #9ba5b3;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .audit-task-meta {
@@ -2332,9 +2332,9 @@ a:focus-visible {
 .delete-task-name {
   padding: 11px 12px;
   border-radius: 7px;
-  background: #f7f9fc;
+  background: #f2f6f3;
   color: #44566f;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -2361,8 +2361,8 @@ a:focus-visible {
 .directory-search-label {
   display: block;
   margin-bottom: 8px;
-  color: #43536b;
-  font-size: 11px;
+  color: #4a6058;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2371,18 +2371,18 @@ a:focus-visible {
   min-height: 44px;
   margin-bottom: 18px;
   padding: 0 13px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d5e1db;
   border-radius: 7px;
   outline: none;
   background: #fff;
-  color: #35435a;
+  color: #42564f;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .directory-search:focus {
-  border-color: #5377b6;
-  box-shadow: 0 0 0 3px rgb(83 119 182 / 13%);
+  border-color: #478276;
+  box-shadow: 0 0 0 3px rgb(71 130 118 / 13%);
 }
 
 .member-directory-grid {
@@ -2396,7 +2396,7 @@ a:focus-visible {
   padding: 17px;
   border: 1px solid #e7ecf3;
   border-radius: 9px;
-  background: #fcfdff;
+  background: #fbfdfb;
 }
 
 .directory-member-head {
@@ -2412,7 +2412,7 @@ a:focus-visible {
 .directory-member-name h2 {
   overflow: hidden;
   margin: 0;
-  color: #34445c;
+  color: #3d534b;
   font-family: "Manrope", sans-serif;
   font-size: 13px;
   text-overflow: ellipsis;
@@ -2423,7 +2423,7 @@ a:focus-visible {
   overflow: hidden;
   margin: 4px 0 0;
   color: #8c98a8;
-  font-size: 10px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2435,7 +2435,7 @@ a:focus-visible {
   padding-top: 12px;
   border-top: 1px solid #edf1f5;
   color: #8793a4;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .directory-member-stats strong {
@@ -2444,14 +2444,14 @@ a:focus-visible {
 
 .directory-last-activity {
   margin: 11px 0 0;
-  color: #9aa5b4;
-  font-size: 9px;
+  color: #6d8077;
+  font-size: 13px;
 }
 
 .task-cycle-history {
   margin-top: 11px;
   color: #77869a;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .task-cycle-history summary {
@@ -2465,7 +2465,7 @@ a:focus-visible {
   gap: 5px;
   margin: 8px 0 0;
   padding-left: 18px;
-  color: #8a96a8;
+  color: #657a72;
   line-height: 1.5;
 }
 
@@ -2494,7 +2494,7 @@ a:focus-visible {
 }
 
 .inspector-audit-entry .task-update-entry-top strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 @media (max-width: 700px) {
