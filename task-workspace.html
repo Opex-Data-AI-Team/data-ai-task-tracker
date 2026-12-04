@@ -138,6 +138,22 @@
       </div>
 
       <aside class="workspace-side-column">
+        <section class="content-card notes-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Team updates</p>
+              <h2>Progress notes</h2>
+            </div>
+          </div>
+          <form id="note-form" class="workspace-form note-form">
+            <label for="note-message">Add a progress note</label>
+            <textarea id="note-message" rows="3" maxlength="2000" placeholder="Share a helpful update with the team..." required></textarea>
+            <button class="secondary-button" type="submit">Post progress note</button>
+            <p class="form-message" id="note-form-message" role="status" aria-live="polite"></p>
+          </form>
+          <div class="task-update-list" id="task-update-list" aria-live="polite"></div>
+        </section>
+
         <section class="content-card progress-history-panel">
           <div class="section-heading">
             <div>

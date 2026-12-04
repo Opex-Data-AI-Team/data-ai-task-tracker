@@ -1290,10 +1290,11 @@ async function initializeTaskWorkspace(session) {
     return;
   }
 
-  const [users, tasks, auditHistory] = await Promise.all([
+  const [users, tasks, auditHistory, activities] = await Promise.all([
     fetchProfiles(),
     fetchTasksWithCollaborators(),
-    fetchAuditEvents()
+    fetchAuditEvents(),
+    fetchActivities()
   ]);
 
   const task = tasks.find(item => item.id === taskId);
@@ -1335,6 +1336,10 @@ async function initializeTaskWorkspace(session) {
   const blockerMessage = document.querySelector("#blocker-form-message");
   const blockerList = document.querySelector("#workspace-blockers");
   const blockerCount = document.querySelector("#blocker-count");
+  const noteForm = document.querySelector("#note-form");
+  const noteInput = document.querySelector("#note-message");
+  const noteMessage = document.querySelector("#note-form-message");
+  const taskUpdateList = document.querySelector("#task-update-list");
   if (saveForm) saveForm.hidden = isCompleted;
   if (completeButton) completeButton.hidden = isCompleted || !isPrimary;
   if (completionLock) completionLock.hidden = isCompleted || isPrimary;
@@ -1381,6 +1386,34 @@ async function initializeTaskWorkspace(session) {
     container.prepend(article);
   };
 
+  if (noteForm && noteInput) {
+    noteForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      showMessage(noteMessage, "", false);
+      const note = noteInput.value.trim();
+      if (!note) {
+        showMessage(noteMessage, "Enter a note before posting.", false);
+        noteInput.focus();
+        return;
+      }
+
+      const button = noteForm.querySelector("button[type='submit']");
+      if (button) button.disabled = true;
+      const summary = `posted a progress note: ${note}`;
+      const timestamp = new Date().toISOString();
+      try {
+        await logActivity(session, summary, "task-note", task.id, taskTitle(task));
+        prependWorkspaceHistory(taskUpdateList, summary, timestamp);
+        noteInput.value = "";
+        showMessage(noteMessage, "Progress note posted.", true);
+      } catch (error) {
+        showMessage(noteMessage, error.message || "Could not post the progress note.", false);
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+
   if (blockerForm && blockerInput) {
     blockerForm.addEventListener("submit", async event => {
       event.preventDefault();
@@ -1410,6 +1443,7 @@ async function initializeTaskWorkspace(session) {
         if (blockerCount) blockerCount.textContent = "1 active";
         blockerInput.value = "";
         const summary = `reported a blocker: ${blockerText}`;
+        prependWorkspaceHistory(taskUpdateList, summary, updatedAt);
         try {
           await logActivity(session, summary, "task-blocker", task.id, taskTitle(task));
           showMessage(blockerMessage, "Blocker reported.", true);
@@ -1498,6 +1532,7 @@ async function initializeTaskWorkspace(session) {
           throw new Error(`Progress was saved, but its history could not be recorded: ${historyErrors.join(" ")}`);
         }
         prependWorkspaceHistory(document.querySelector("#progress-history-list"), summary, updatedAt);
+        prependWorkspaceHistory(taskUpdateList, summary, updatedAt);
         showMessage(saveMsg, "Progress saved.", true);
       } catch (error) {
         showMessage(saveMsg, error.message || "Could not save progress.", false);
@@ -1539,6 +1574,7 @@ async function initializeTaskWorkspace(session) {
           throw new Error(`Task was completed, but its history could not be recorded: ${historyErrors.join(" ")}`);
         }
         prependWorkspaceHistory(document.querySelector("#progress-history-list"), summary, updatedAt);
+        prependWorkspaceHistory(taskUpdateList, summary, updatedAt);
         showMessage(saveMsg, "Task marked as completed.", true);
       } catch (error) {
         showMessage(saveMsg, error.message || "Could not mark the task completed.", false);
@@ -1597,6 +1633,7 @@ async function initializeTaskWorkspace(session) {
   const progressEvents = auditHistory.filter(entry =>
     entry.taskId === task.id && ["updated", "completed"].includes(entry.action)
   );
+  const taskActivities = activities.filter(entry => entry.taskId === task.id);
   const renderWorkspaceHistory = (container, entries, emptyMessage) => {
     if (!container) return;
     container.innerHTML = entries.length
@@ -1611,6 +1648,7 @@ async function initializeTaskWorkspace(session) {
       : `<p class="empty-state">${escapeHtml(emptyMessage)}</p>`;
   };
   renderWorkspaceHistory(document.querySelector("#progress-history-list"), progressEvents, "No progress changes recorded yet.");
+  renderWorkspaceHistory(taskUpdateList, taskActivities, "No team notes or updates yet.");
 
   const blocker = getTaskBlocker(task);
   if (blockerList) {
