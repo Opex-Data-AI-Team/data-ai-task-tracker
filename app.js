@@ -1293,14 +1293,15 @@ async function initializeTaskWorkspace(session) {
   const taskId = new URLSearchParams(window.location.search).get("id");
   const errorEl = document.querySelector("#task-workspace-error");
   if (!taskId) {
-    showMessage(errorEl, "No task ID was provided in the URL.", false);
+    showMessage(errorEl, "No task ID was provided. Open this page using the “Open task workspace” link on the task card.", false);
     return;
   }
 
-  const [users, tasks, auditHistory] = await Promise.all([
+  const [users, tasks, auditHistory, activities] = await Promise.all([
     fetchProfiles(),
     fetchTasksWithCollaborators(),
-    fetchAuditEvents()
+    fetchAuditEvents(),
+    fetchActivities()
   ]);
 
   const task = tasks.find(item => item.id === taskId);
@@ -1319,18 +1320,69 @@ async function initializeTaskWorkspace(session) {
   await renderTaskBrief(task);
 
   const titleEl = document.querySelector("#workspace-task-title");
-  const statusSelect = document.querySelector("#workspace-status");
-  const progressInput = document.querySelector("#workspace-progress");
-  const blockerInput = document.querySelector("#workspace-blocker");
-  const versionInput = document.querySelector("#workspace-cycle-version");
-  const saveForm = document.querySelector("#workspace-update-form");
-  const saveMsg = document.querySelector("#workspace-update-message");
+  const progressInput = document.querySelector("#progress-range");
+  const progressNumber = document.querySelector("#progress-number");
+  const saveForm = document.querySelector("#progress-form");
+  const saveMsg = document.querySelector("#workspace-message");
 
-  if (titleEl) titleEl.textContent = `${taskTitle(task)} (v${Math.max(1, Number(task.cycleVersion) || 1)})`;
-  if (statusSelect) statusSelect.value = task.status || "in_progress";
+  if (titleEl) titleEl.textContent = taskTitle(task);
+  const statusLabel = document.querySelector("#workspace-task-status");
+  if (statusLabel) statusLabel.textContent = task.status || "Assigned";
+  const cycleLabel = document.querySelector("#workspace-cycle");
+  if (cycleLabel) cycleLabel.textContent = `v${Math.max(1, Number(task.cycleVersion) || 1)}`;
+  const progressLabel = document.querySelector("#current-progress");
+  if (progressLabel) progressLabel.textContent = `${taskProgress(task)}%`;
+  const isCompleted = isTaskCompleted(task);
+  const isPrimary = isPrimaryTaskHandler(task, session);
+  const completeButton = document.querySelector("#mark-completed");
+  const completionLock = document.querySelector("#completion-lock");
+  const customProgressControl = document.querySelector("#custom-progress-control");
+  const customProgressSelect = document.querySelector("#custom-progress-value");
+  if (saveForm) saveForm.hidden = isCompleted;
+  if (completeButton) completeButton.hidden = isCompleted || !isPrimary;
+  if (completionLock) completionLock.hidden = isCompleted || isPrimary;
   if (progressInput) progressInput.value = taskProgress(task);
-  if (blockerInput) blockerInput.value = getTaskBlocker(task);
-  if (versionInput) versionInput.value = Math.max(1, Number(task.cycleVersion) || 1);
+  if (progressNumber) progressNumber.value = taskProgress(task);
+
+  if (progressInput && progressNumber && progressLabel) {
+    const syncProgress = source => {
+      const value = Math.min(100, Math.max(0, Number(source.value) || 0));
+      progressInput.value = value;
+      progressNumber.value = value;
+      progressLabel.textContent = `${value}%`;
+    };
+    progressInput.addEventListener("input", () => syncProgress(progressInput));
+    progressNumber.addEventListener("input", () => syncProgress(progressNumber));
+  }
+  if (customProgressControl && customProgressSelect) {
+    const scale = Array.isArray(task.customProgressScale) ? task.customProgressScale : [];
+    customProgressControl.hidden = scale.length === 0;
+    customProgressSelect.innerHTML = '<option value="">Choose a milestone</option>' + scale.map((item, index) => {
+      const label = typeof item === "string" ? item : item.label;
+      const percent = typeof item === "string"
+        ? (scale.length === 1 ? 100 : Math.round((index / (scale.length - 1)) * 100))
+        : Number(item.percent) || 0;
+      return `<option value="${percent}">${escapeHtml(label || `Milestone ${index + 1}`)} · ${percent}%</option>`;
+    }).join("");
+    customProgressSelect.addEventListener("change", () => {
+      if (customProgressSelect.value === "" || !progressNumber) return;
+      progressNumber.value = customProgressSelect.value;
+      progressNumber.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  const prependWorkspaceHistory = (container, message, timestamp) => {
+    if (!container) return;
+    container.querySelector(".empty-state")?.remove();
+    const article = document.createElement("article");
+    article.className = "update-item";
+    article.innerHTML = '<span class="update-marker" aria-hidden="true"></span><div class="update-copy"><p></p><time></time></div>';
+    article.querySelector("p").innerHTML = `<strong>${escapeHtml(session.name || "Team member")}</strong> ${escapeHtml(message)}`;
+    const time = article.querySelector("time");
+    time.dateTime = timestamp;
+    time.textContent = formatTime(timestamp);
+    container.prepend(article);
+  };
 
   const leadPanel = document.querySelector("#lead-task-controls");
   const handlerSelect = document.querySelector("#workspace-handler-select");
@@ -1354,37 +1406,25 @@ async function initializeTaskWorkspace(session) {
       .join("");
   }
 
-  if (saveForm) {
+  if (saveForm && progressInput) {
     saveForm.addEventListener("submit", async event => {
       event.preventDefault();
       showMessage(saveMsg, "", false);
 
       const previousTask = JSON.parse(JSON.stringify(task));
-      const nextStatus = statusSelect ? statusSelect.value : task.status;
+      const nextStatus = Number(progressInput.value) > 0 ? "In Progress" : "Assigned";
       const nextProgress = progressInput
         ? Math.min(100, Math.max(0, Number(progressInput.value) || 0))
         : taskProgress(task);
-      const nextBlocker = blockerInput ? blockerInput.value.trim() : "";
-      const nextVersion = versionInput
-        ? Math.max(1, Number(versionInput.value) || 1)
-        : Math.max(1, Number(task.cycleVersion) || 1);
-      const nextHandlerId = isLead && handlerSelect ? handlerSelect.value : task.handlerId;
-      const nextHandler = users.find(u => u.id === nextHandlerId);
-      const nextHandlerName = nextHandler ? nextHandler.name : task.handlerName;
-
+      const updatedAt = new Date().toISOString();
       const updatedPayload = {
         status: nextStatus,
         progress: nextProgress,
-        active_blocker: nextBlocker || null,
-        cycle_version: nextVersion,
-        updated_at: new Date().toISOString()
+        updated_at: updatedAt
       };
 
-      if (isLead) {
-        updatedPayload.handler_id = nextHandlerId || null;
-        updatedPayload.handler_name = nextHandlerName || null;
-      }
-
+      const submitButton = saveForm.querySelector("button[type='submit']");
+      if (submitButton) submitButton.disabled = true;
       try {
         const { error } = await sb
           .from("tasks")
@@ -1397,24 +1437,76 @@ async function initializeTaskWorkspace(session) {
           ...task,
           status: nextStatus,
           progress: nextProgress,
-          activeBlocker: nextBlocker,
-          cycleVersion: nextVersion,
-          handlerId: updatedPayload.handler_id ?? task.handlerId,
-          handlerName: updatedPayload.handler_name ?? task.handlerName
+          updatedAt
         };
 
-        const summary = `updated "${taskTitle(mutatedTask)}" to ${nextProgress}% (${nextStatus.replace(/[-_]/g, " ")}, v${nextVersion})${nextBlocker ? ` · Blocker: ${nextBlocker}` : ""}`;
+        const summary = `updated "${taskTitle(mutatedTask)}" progress to ${nextProgress}%`;
         const auditEntry = buildTaskAuditPayload(mutatedTask, session, "updated", summary, previousTask);
-
-        await Promise.all([
+        if (statusLabel) statusLabel.textContent = nextStatus;
+        if (progressLabel) progressLabel.textContent = `${nextProgress}%`;
+        task.status = nextStatus;
+        task.progress = nextProgress;
+        task.updatedAt = updatedAt;
+        const historyWrites = await Promise.allSettled([
           insertAuditEvent(auditEntry),
           logActivity(session, summary, "task-updated", task.id, taskTitle(mutatedTask))
         ]);
-
-        showMessage(saveMsg, "Task updated.", true);
-        await initializeTaskWorkspace(session);
+        const historyErrors = historyWrites
+          .filter(result => result.status === "rejected")
+          .map(result => result.reason.message || "Progress history could not be recorded.");
+        if (historyErrors.length) {
+          throw new Error(`Progress was saved, but its history could not be recorded: ${historyErrors.join(" ")}`);
+        }
+        prependWorkspaceHistory(document.querySelector("#progress-history-list"), summary, updatedAt);
+        prependWorkspaceHistory(document.querySelector("#task-audit-list"), summary, updatedAt);
+        prependWorkspaceHistory(document.querySelector("#task-update-list"), summary, updatedAt);
+        showMessage(saveMsg, "Progress saved.", true);
       } catch (error) {
-        showMessage(saveMsg, error.message || "Could not update the task.", false);
+        showMessage(saveMsg, error.message || "Could not save progress.", false);
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
+    });
+  }
+
+  if (completeButton && isPrimary && !isCompleted) {
+    completeButton.addEventListener("click", async () => {
+      showMessage(saveMsg, "", false);
+      completeButton.disabled = true;
+      const previousTask = { ...task };
+      const updatedAt = new Date().toISOString();
+      const summary = `completed "${taskTitle(task)}"`;
+      try {
+        const { error } = await sb
+          .from("tasks")
+          .update({ status: "Completed", progress: 100, updated_at: updatedAt })
+          .eq("id", task.id);
+        if (error) throw new Error(error.message || "Unable to complete this task.");
+
+        const completedTask = { ...task, status: "Completed", progress: 100, updatedAt };
+        if (progressInput) progressInput.value = 100;
+        if (progressNumber) progressNumber.value = 100;
+        if (progressLabel) progressLabel.textContent = "100%";
+        if (statusLabel) statusLabel.textContent = "Completed";
+        if (saveForm) saveForm.hidden = true;
+        completeButton.hidden = true;
+        const historyWrites = await Promise.allSettled([
+          insertAuditEvent(buildTaskAuditPayload(completedTask, session, "completed", summary, previousTask)),
+          logActivity(session, summary, "task-completed", task.id, taskTitle(task))
+        ]);
+        const historyErrors = historyWrites
+          .filter(result => result.status === "rejected")
+          .map(result => result.reason.message || "Task history could not be recorded.");
+        if (historyErrors.length) {
+          throw new Error(`Task was completed, but its history could not be recorded: ${historyErrors.join(" ")}`);
+        }
+        prependWorkspaceHistory(document.querySelector("#progress-history-list"), summary, updatedAt);
+        prependWorkspaceHistory(document.querySelector("#task-audit-list"), summary, updatedAt);
+        prependWorkspaceHistory(document.querySelector("#task-update-list"), summary, updatedAt);
+        showMessage(saveMsg, "Task marked as completed.", true);
+      } catch (error) {
+        showMessage(saveMsg, error.message || "Could not mark the task completed.", false);
+        completeButton.disabled = false;
       }
     });
   }
@@ -1466,20 +1558,34 @@ async function initializeTaskWorkspace(session) {
     });
   }
 
-  const historyList = document.querySelector("#workspace-audit-history");
-  if (historyList) {
-    const taskAudits = auditHistory.filter(entry => entry.taskId === task.id);
-    historyList.innerHTML = taskAudits.length
-      ? taskAudits.map(entry => `
+  const taskAudits = auditHistory.filter(entry => entry.taskId === task.id);
+  const taskActivities = activities.filter(entry => entry.taskId === task.id);
+  const renderWorkspaceHistory = (container, entries, emptyMessage) => {
+    if (!container) return;
+    container.innerHTML = entries.length
+      ? entries.map(entry => `
         <article class="update-item">
           <span class="update-marker" aria-hidden="true"></span>
           <div class="update-copy">
-            <p><strong>${escapeHtml(entry.actorName || "Team member")}</strong> ${escapeHtml(entry.summary || entry.action)}</p>
+            <p><strong>${escapeHtml(entry.actorName || entry.userName || "Team member")}</strong> ${escapeHtml(entry.summary || entry.message || entry.action || "updated this task")}</p>
             <time datetime="${escapeHtml(entry.timestamp || "")}">${escapeHtml(formatTime(entry.timestamp))}</time>
           </div>
         </article>`).join("")
-      : '<p class="empty-state">No task history recorded yet.</p>';
+      : `<p class="empty-state">${escapeHtml(emptyMessage)}</p>`;
+  };
+  renderWorkspaceHistory(document.querySelector("#progress-history-list"), taskAudits, "No progress changes recorded yet.");
+  renderWorkspaceHistory(document.querySelector("#task-audit-list"), taskAudits, "No task history recorded yet.");
+  renderWorkspaceHistory(document.querySelector("#task-update-list"), taskActivities, "No team notes or updates yet.");
+
+  const blockerList = document.querySelector("#workspace-blockers");
+  const blockerCount = document.querySelector("#blocker-count");
+  const blocker = getTaskBlocker(task);
+  if (blockerList) {
+    blockerList.innerHTML = blocker
+      ? `<article class="update-item"><div class="update-copy"><p>${escapeHtml(blocker)}</p></div></article>`
+      : '<p class="empty-state">No active blockers.</p>';
   }
+  if (blockerCount) blockerCount.textContent = blocker ? "1 active" : "0 active";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
