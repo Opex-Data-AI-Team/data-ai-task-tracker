@@ -1734,8 +1734,7 @@ a:focus-visible {
 .progress-panel,
 .blockers-panel,
 .notes-panel,
-.progress-history-panel,
-.cycle-history-panel {
+.progress-history-panel {
   min-width: 0;
 }
 
@@ -1981,8 +1980,7 @@ a:focus-visible {
 }
 
 .task-update-list,
-.progress-history-list,
-.cycle-history-list {
+.progress-history-list {
   display: grid;
   margin-top: 15px;
 }
@@ -2059,33 +2057,8 @@ a:focus-visible {
   line-height: 1.5;
 }
 
-.history-entry small,
-.cycle-history-entry small {
+.history-entry small {
   color: #9ba5b3;
-  font-size: 13px;
-}
-
-.cycle-history-entry {
-  padding: 11px 0;
-  border-top: 1px solid #e8efeb;
-}
-
-.cycle-history-entry summary {
-  display: flex;
-  justify-content: space-between;
-  gap: 9px;
-  color: #64738a;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.cycle-history-entry summary strong {
-  color: #40536f;
-}
-
-.cycle-history-entry p {
-  margin: 9px 0 5px;
-  color: #8490a1;
   font-size: 13px;
 }
 
@@ -2287,11 +2260,6 @@ a:focus-visible {
   background: #fff0ef;
 }
 
-.task-audit-list {
-  display: grid;
-  margin-top: 13px;
-}
-
 .inspector-audit-entry {
   padding: 12px 0;
   border-top: 1px solid #e8efeb;
@@ -2446,27 +2414,6 @@ a:focus-visible {
   margin: 11px 0 0;
   color: #6d8077;
   font-size: 13px;
-}
-
-.task-cycle-history {
-  margin-top: 11px;
-  color: #77869a;
-  font-size: 13px;
-}
-
-.task-cycle-history summary {
-  width: fit-content;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.task-cycle-history ul {
-  display: grid;
-  gap: 5px;
-  margin: 8px 0 0;
-  padding-left: 18px;
-  color: #657a72;
-  line-height: 1.5;
 }
 
 .inspector-metrics {

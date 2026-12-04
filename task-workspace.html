@@ -132,6 +132,7 @@
             <label for="blocker-message">Report an issue or blocker</label>
             <textarea id="blocker-message" rows="3" maxlength="2000" placeholder="Describe what's blocking the work..." required></textarea>
             <button class="issue-button" type="submit">⚑ Report blocker</button>
+            <p class="form-message" id="blocker-form-message" role="status" aria-live="polite"></p>
           </form>
         </section>
       </div>
@@ -148,6 +149,7 @@
             <label for="note-message">Add a progress note</label>
             <textarea id="note-message" rows="3" maxlength="2000" placeholder="Share a helpful update with the team..." required></textarea>
             <button class="secondary-button" type="submit">Post progress note</button>
+            <p class="form-message" id="note-form-message" role="status" aria-live="polite"></p>
           </form>
           <div class="task-update-list" id="task-update-list" aria-live="polite"></div>
         </section>
@@ -162,24 +164,6 @@
           <div class="progress-history-list" id="progress-history-list"></div>
         </section>
 
-        <section class="content-card cycle-history-panel" id="cycle-history-panel">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Previous rounds</p>
-              <h2>Cycle history</h2>
-            </div>
-          </div>
-          <div class="cycle-history-list" id="cycle-history-list"></div>
-        </section>
-        <section class="content-card task-audit-panel" id="task-audit-panel">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Management history</p>
-              <h2>Task audit history</h2>
-            </div>
-          </div>
-          <div class="task-audit-list" id="task-audit-list"></div>
-        </section>
       </aside>
     </div>
     <p class="dashboard-error" id="task-workspace-error" role="status" aria-live="polite"></p>
