@@ -70,3 +70,5 @@ using (
       and role = 'team_lead'
   )
 );
+
+notify pgrst, 'reload schema';

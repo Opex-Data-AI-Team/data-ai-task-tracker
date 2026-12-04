@@ -1256,6 +1256,17 @@ async function renderMemberInspector(session) {
   const activeList = document.querySelector("#inspector-active-tasks");
   const completedList = document.querySelector("#inspector-completed-tasks");
   const collabList = document.querySelector("#inspector-collab-tasks");
+  const activeCount = document.querySelector("#inspector-active-count");
+  const completedCount = document.querySelector("#inspector-completed-count");
+  const collaboratorCount = document.querySelector("#inspector-collaborator-count");
+  const activePill = document.querySelector("#inspector-active-pill");
+  const completedPill = document.querySelector("#inspector-completed-pill");
+
+  if (activeCount) activeCount.textContent = activeTasks.length;
+  if (completedCount) completedCount.textContent = completedTasks.length;
+  if (collaboratorCount) collaboratorCount.textContent = collaboratorTasks.length;
+  if (activePill) activePill.textContent = activeTasks.length;
+  if (completedPill) completedPill.textContent = completedTasks.length;
 
   if (activeList) {
     activeList.innerHTML = activeTasks.length
