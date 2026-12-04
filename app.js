@@ -3,6 +3,10 @@ const SUPABASE_ANON_KEY = "sb_publishable_Ide0iTjC3e5Y_ecxKXk3VQ_v4_NSzzD";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const TASK_BRIEF_BUCKET = "task-briefs";
 const MAX_TASK_BRIEF_PDF_BYTES = 10 * 1024 * 1024;
+const DASHBOARD_REFRESH_INTERVAL_MS = 15_000;
+const TASK_PROGRESS_REFRESH_INTERVAL_MS = 10_000;
+let workspaceRefreshTimer = null;
+let workspaceRefreshFocusHandler = null;
 
 // --- Supabase Session, Profile & Data Helpers ---
 
@@ -675,6 +679,7 @@ async function initializeDashboard() {
     initializeLeadLogin();
     if (session.role === "team_lead") initializeTaskCreation(session);
     await renderDashboard(session);
+    startDashboardAutoRefresh(session);
   } catch (error) {
     showMessage(document.querySelector("#dashboard-error"), error.message || "The dashboard could not be loaded.", false);
   }
@@ -1126,6 +1131,25 @@ async function renderDashboard(session) {
   }
 }
 
+function startDashboardAutoRefresh(session) {
+  let refreshInProgress = false;
+  const refresh = async () => {
+    if (document.hidden || document.querySelector("dialog[open]") || refreshInProgress) return;
+    refreshInProgress = true;
+    try {
+      await renderDashboard(session);
+      showMessage(document.querySelector("#dashboard-error"), "", false);
+    } catch (error) {
+      showMessage(document.querySelector("#dashboard-error"), error.message || "The dashboard could not refresh.", false);
+    } finally {
+      refreshInProgress = false;
+    }
+  };
+
+  window.addEventListener("focus", refresh);
+  window.setInterval(refresh, DASHBOARD_REFRESH_INTERVAL_MS);
+}
+
 async function renderProfile(session) {
   const [users, allTasks, allActivities] = await Promise.all([
     fetchProfiles(),
@@ -1500,26 +1524,31 @@ async function initializeTaskWorkspace(session) {
       const submitButton = saveForm.querySelector("button[type='submit']");
       if (submitButton) submitButton.disabled = true;
       try {
-        const { error } = await sb
+        const { data: updatedTask, error } = await sb
           .from("tasks")
           .update(updatedPayload)
-          .eq("id", task.id);
+          .eq("id", task.id)
+          .select("id, progress, status")
+          .maybeSingle();
 
         if (error) throw new Error(error.message || "Unable to save task changes.");
+        if (!updatedTask) {
+          throw new Error("No task was updated. Check that you have permission to change this task, then reload.");
+        }
 
         const mutatedTask = {
           ...task,
-          status: nextStatus,
-          progress: nextProgress,
+          status: updatedTask.status || nextStatus,
+          progress: taskProgress(updatedTask),
           updatedAt
         };
 
-        const summary = `updated "${taskTitle(mutatedTask)}" progress to ${nextProgress}%`;
+        const summary = `updated "${taskTitle(mutatedTask)}" progress to ${mutatedTask.progress}%`;
         const auditEntry = buildTaskAuditPayload(mutatedTask, session, "updated", summary, previousTask);
-        if (statusLabel) statusLabel.textContent = nextStatus;
-        if (progressLabel) progressLabel.textContent = `${nextProgress}%`;
-        task.status = nextStatus;
-        task.progress = nextProgress;
+        if (statusLabel) statusLabel.textContent = mutatedTask.status;
+        if (progressLabel) progressLabel.textContent = `${mutatedTask.progress}%`;
+        task.status = mutatedTask.status;
+        task.progress = mutatedTask.progress;
         task.updatedAt = updatedAt;
         const historyWrites = await Promise.allSettled([
           insertAuditEvent(auditEntry),
@@ -1550,13 +1579,23 @@ async function initializeTaskWorkspace(session) {
       const updatedAt = new Date().toISOString();
       const summary = `completed "${taskTitle(task)}"`;
       try {
-        const { error } = await sb
+        const { data: updatedTask, error } = await sb
           .from("tasks")
           .update({ status: "Completed", progress: 100, updated_at: updatedAt })
-          .eq("id", task.id);
+          .eq("id", task.id)
+          .select("id, progress, status")
+          .maybeSingle();
         if (error) throw new Error(error.message || "Unable to complete this task.");
+        if (!updatedTask) {
+          throw new Error("No task was updated. Check that you have permission to complete this task, then reload.");
+        }
 
-        const completedTask = { ...task, status: "Completed", progress: 100, updatedAt };
+        const completedTask = {
+          ...task,
+          status: updatedTask.status || "Completed",
+          progress: taskProgress(updatedTask),
+          updatedAt
+        };
         if (progressInput) progressInput.value = 100;
         if (progressNumber) progressNumber.value = 100;
         if (progressLabel) progressLabel.textContent = "100%";
@@ -1649,6 +1688,54 @@ async function initializeTaskWorkspace(session) {
   };
   renderWorkspaceHistory(document.querySelector("#progress-history-list"), progressEvents, "No progress changes recorded yet.");
   renderWorkspaceHistory(taskUpdateList, taskActivities, "No team notes or updates yet.");
+
+  let taskProgressRefreshInProgress = false;
+  const refreshTaskProgress = async () => {
+    if (document.hidden || taskProgressRefreshInProgress) return;
+    taskProgressRefreshInProgress = true;
+    try {
+      const { data: latestTask, error } = await sb
+        .from("tasks")
+        .select("progress, status, updated_at")
+        .eq("id", task.id)
+        .maybeSingle();
+      if (error) throw new Error(error.message || "Unable to refresh task progress.");
+      if (!latestTask) throw new Error("This task is no longer available.");
+
+      const latestProgress = taskProgress(latestTask);
+      const latestStatus = latestTask.status || "Assigned";
+      const hasChanged = latestProgress !== taskProgress(task) || latestStatus !== task.status;
+      task.progress = latestProgress;
+      task.status = latestStatus;
+      task.updatedAt = latestTask.updated_at;
+
+      if (hasChanged) {
+        const isEditingProgress = document.activeElement === progressInput || document.activeElement === progressNumber;
+        if (!isEditingProgress) {
+          if (progressInput) progressInput.value = latestProgress;
+          if (progressNumber) progressNumber.value = latestProgress;
+          if (progressLabel) progressLabel.textContent = `${latestProgress}%`;
+        }
+        if (statusLabel) statusLabel.textContent = latestStatus;
+        const latestIsCompleted = isTaskCompleted(task);
+        if (saveForm) saveForm.hidden = latestIsCompleted;
+        if (completeButton) completeButton.hidden = latestIsCompleted || !isPrimary;
+        if (completionLock) completionLock.hidden = latestIsCompleted || isPrimary;
+      }
+
+      showMessage(errorEl, "", false);
+    } catch (error) {
+      showMessage(errorEl, error.message || "Unable to refresh task progress.", false);
+    } finally {
+      taskProgressRefreshInProgress = false;
+    }
+  };
+
+  if (workspaceRefreshTimer !== null) window.clearInterval(workspaceRefreshTimer);
+  if (workspaceRefreshFocusHandler) window.removeEventListener("focus", workspaceRefreshFocusHandler);
+  workspaceRefreshFocusHandler = refreshTaskProgress;
+  window.addEventListener("focus", workspaceRefreshFocusHandler);
+  workspaceRefreshTimer = window.setInterval(refreshTaskProgress, TASK_PROGRESS_REFRESH_INTERVAL_MS);
 
   const blocker = getTaskBlocker(task);
   if (blockerList) {
