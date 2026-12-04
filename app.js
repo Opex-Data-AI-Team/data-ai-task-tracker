@@ -1357,8 +1357,7 @@ async function initializeTaskWorkspace(session) {
   const progressLabel = document.querySelector("#current-progress");
   if (progressLabel) progressLabel.textContent = `${taskProgress(task)}%`;
   const isCompleted = isTaskCompleted(task);
-  const isPrimary = isPrimaryTaskHandler(task, session);
-  const canMarkCompleted = !isLead && isPrimary;
+  const canMarkCompleted = isLead;
   const completeButton = document.querySelector("#mark-completed");
   const completionLock = document.querySelector("#completion-lock");
   const customProgressControl = document.querySelector("#custom-progress-control");
