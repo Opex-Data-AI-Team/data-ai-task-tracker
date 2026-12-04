@@ -114,7 +114,7 @@
           <div class="completion-actions" id="completion-actions">
             <button class="complete-button" id="mark-completed" type="button" hidden>✓ Mark completed</button>
             <button class="primary-button workspace-submit" id="start-new-cycle" type="button" hidden>Start another cycle</button>
-            <p class="completion-lock" id="completion-lock" hidden>Only the primary task handler can mark this task completed.</p>
+            <p class="completion-lock" id="completion-lock" hidden>Only the assigned team member can mark this task completed.</p>
           </div>
           <p class="form-message" id="workspace-message" role="status" aria-live="polite"></p>
         </section>
@@ -176,6 +176,7 @@
     <h2 id="delete-task-title">Delete this task?</h2>
     <p class="form-subtitle">The task will be removed from team views. Its deletion will remain in the audit history.</p>
     <p class="delete-task-name" id="delete-task-name"></p>
+    <p class="form-message" id="delete-task-message" role="status" aria-live="polite"></p>
     <div class="task-form-actions">
       <button class="secondary-button" id="cancel-delete-task" type="button">Cancel</button>
       <button class="danger-button" id="confirm-delete-task" type="button">Delete task</button>

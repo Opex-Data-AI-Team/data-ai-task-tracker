@@ -679,6 +679,13 @@ async function initializeDashboard() {
     initializeLeadLogin();
     if (session.role === "team_lead") initializeTaskCreation(session);
     await renderDashboard(session);
+    if (new URLSearchParams(window.location.search).get("notice") === "task-delete-history-warning") {
+      showMessage(
+        document.querySelector("#dashboard-error"),
+        "The task was deleted, but some history could not be recorded.",
+        false
+      );
+    }
     startDashboardAutoRefresh(session);
   } catch (error) {
     showMessage(document.querySelector("#dashboard-error"), error.message || "The dashboard could not be loaded.", false);
@@ -1351,6 +1358,7 @@ async function initializeTaskWorkspace(session) {
   if (progressLabel) progressLabel.textContent = `${taskProgress(task)}%`;
   const isCompleted = isTaskCompleted(task);
   const isPrimary = isPrimaryTaskHandler(task, session);
+  const canMarkCompleted = !isLead && isPrimary;
   const completeButton = document.querySelector("#mark-completed");
   const completionLock = document.querySelector("#completion-lock");
   const customProgressControl = document.querySelector("#custom-progress-control");
@@ -1365,8 +1373,8 @@ async function initializeTaskWorkspace(session) {
   const noteMessage = document.querySelector("#note-form-message");
   const taskUpdateList = document.querySelector("#task-update-list");
   if (saveForm) saveForm.hidden = isCompleted;
-  if (completeButton) completeButton.hidden = isCompleted || !isPrimary;
-  if (completionLock) completionLock.hidden = isCompleted || isPrimary;
+  if (completeButton) completeButton.hidden = isCompleted || !canMarkCompleted;
+  if (completionLock) completionLock.hidden = isCompleted || canMarkCompleted;
   if (progressInput) progressInput.value = taskProgress(task);
   if (progressNumber) progressNumber.value = taskProgress(task);
 
@@ -1488,9 +1496,15 @@ async function initializeTaskWorkspace(session) {
   const collabRoleInput = document.querySelector("#workspace-collaborator-role");
   const collabForm = document.querySelector("#workspace-collaborator-form");
   const collabMsg = document.querySelector("#workspace-collaborator-message");
-  const deleteBtn = document.querySelector("#workspace-delete-task");
+  const deleteOpenButton = document.querySelector("#delete-task-open");
+  const deleteDialog = document.querySelector("#delete-task-dialog");
+  const deleteTaskName = document.querySelector("#delete-task-name");
+  const deleteMessage = document.querySelector("#delete-task-message");
+  const cancelDeleteButton = document.querySelector("#cancel-delete-task");
+  const confirmDeleteButton = document.querySelector("#confirm-delete-task");
 
   if (leadPanel) leadPanel.hidden = !isLead;
+  if (deleteTaskName) deleteTaskName.textContent = taskTitle(task);
 
   if (isLead && handlerSelect) {
     handlerSelect.innerHTML = users
@@ -1571,7 +1585,7 @@ async function initializeTaskWorkspace(session) {
     });
   }
 
-  if (completeButton && isPrimary && !isCompleted) {
+  if (completeButton && canMarkCompleted && !isCompleted) {
     completeButton.addEventListener("click", async () => {
       showMessage(saveMsg, "", false);
       completeButton.disabled = true;
@@ -1651,20 +1665,44 @@ async function initializeTaskWorkspace(session) {
     });
   }
 
-  if (isLead && deleteBtn) {
-    deleteBtn.addEventListener("click", async () => {
+  if (isLead && deleteOpenButton && deleteDialog instanceof HTMLDialogElement && confirmDeleteButton) {
+    deleteOpenButton.addEventListener("click", () => {
+      showMessage(deleteMessage, "", false);
+      if (!deleteDialog.open) deleteDialog.showModal();
+    });
+    if (cancelDeleteButton) cancelDeleteButton.addEventListener("click", () => deleteDialog.close());
+
+    confirmDeleteButton.addEventListener("click", async () => {
+      confirmDeleteButton.disabled = true;
       try {
         const auditEntry = buildTaskAuditPayload(task, session, "deleted", `Deleted "${taskTitle(task)}"`, task);
         auditEntry.taskSnapshot.deleted = true;
-        await insertAuditEvent(auditEntry);
-
-        const { error } = await sb.from("tasks").delete().eq("id", task.id);
+        const { data: deletedTask, error } = await sb
+          .from("tasks")
+          .delete()
+          .eq("id", task.id)
+          .select("id")
+          .maybeSingle();
         if (error) throw new Error(error.message || "Unable to delete task.");
+        if (!deletedTask) {
+          throw new Error("No task was deleted. Check that the team lead account has permission to delete tasks.");
+        }
 
-        await logActivity(session, `deleted "${taskTitle(task)}"`, "task-deleted", task.id, taskTitle(task));
-        window.location.replace("dashboard.html");
+        auditEntry.taskId = null;
+        auditEntry.taskSnapshot.deletedTaskId = task.id;
+        const historyWrites = await Promise.allSettled([
+          insertAuditEvent(auditEntry),
+          logActivity(session, `deleted "${taskTitle(task)}"`, "task-deleted", null, taskTitle(task))
+        ]);
+        const historyErrors = historyWrites
+          .filter(result => result.status === "rejected")
+          .map(result => result.reason.message || "Deletion history could not be recorded.");
+        window.location.replace(historyErrors.length
+          ? "dashboard.html?notice=task-delete-history-warning"
+          : "dashboard.html");
       } catch (error) {
-        showMessage(saveMsg, error.message || "Could not delete task.", false);
+        showMessage(deleteMessage, error.message || "Could not delete task.", false);
+        confirmDeleteButton.disabled = false;
       }
     });
   }
@@ -1719,8 +1757,8 @@ async function initializeTaskWorkspace(session) {
         if (statusLabel) statusLabel.textContent = latestStatus;
         const latestIsCompleted = isTaskCompleted(task);
         if (saveForm) saveForm.hidden = latestIsCompleted;
-        if (completeButton) completeButton.hidden = latestIsCompleted || !isPrimary;
-        if (completionLock) completionLock.hidden = latestIsCompleted || isPrimary;
+        if (completeButton) completeButton.hidden = latestIsCompleted || !canMarkCompleted;
+        if (completionLock) completionLock.hidden = latestIsCompleted || canMarkCompleted;
       }
 
       showMessage(errorEl, "", false);
