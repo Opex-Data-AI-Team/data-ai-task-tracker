@@ -34,6 +34,7 @@
         <p class="eyebrow" id="workspace-role">Task workspace</p>
         <h1 id="workspace-task-title">Task</h1>
         <p class="workspace-meta" id="workspace-task-meta"></p>
+        <p class="workspace-meta" id="workspace-deadline"></p>
       </div>
       <div class="workspace-badges">
         <span class="urgency-badge" id="workspace-urgency">Standard</span>
@@ -69,6 +70,12 @@
             <input id="lead-collaborator-search" type="search" autocomplete="off" placeholder="Search members to add">
             <div class="picker-results" id="lead-collaborator-results" role="listbox" aria-label="Collaborator results"></div>
           </div>
+          <form id="edit-deadline-form" class="workspace-form">
+            <label for="edit-task-deadline">Deadline (local time)</label>
+            <input id="edit-task-deadline" name="deadline" type="datetime-local" required>
+            <button class="secondary-button workspace-submit" type="submit">Save deadline</button>
+            <p class="form-message" id="edit-deadline-message" role="status"></p>
+          </form>
           <button class="danger-button" id="delete-task-open" type="button">Delete task</button>
           <p class="form-message" id="lead-control-message" role="status" aria-live="polite"></p>
         </section>
