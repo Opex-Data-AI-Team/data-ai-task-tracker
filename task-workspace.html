@@ -113,7 +113,12 @@
 
           <div class="completion-actions" id="completion-actions">
             <button class="complete-button" id="mark-completed" type="button" hidden>✓ Mark completed</button>
-            <button class="primary-button workspace-submit" id="start-new-cycle" type="button" hidden>Start another cycle</button>
+            <form class="workspace-form" id="return-for-revision" hidden>
+              <label for="revision-reason">Reason for revision</label>
+              <textarea id="revision-reason" rows="3" maxlength="2000" required></textarea>
+              <button class="primary-button workspace-submit" type="submit">Return for revision</button>
+            </form>
+            <p id="latest-revision-reason" hidden></p>
             <p class="completion-lock" id="completion-lock" hidden>Only a team lead can mark this task completed.</p>
           </div>
           <p class="form-message" id="workspace-message" role="status" aria-live="polite"></p>

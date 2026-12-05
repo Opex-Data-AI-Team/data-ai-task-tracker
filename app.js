@@ -233,6 +233,16 @@ function taskProgress(task) {
   return Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : 0;
 }
 
+function isAwaitingReview(task) {
+  return !isTaskCompleted(task) && taskProgress(task) === 100;
+}
+
+function taskStatusLabel(task) {
+  if (isTaskCompleted(task)) return "Completed";
+  if (isAwaitingReview(task)) return "Awaiting lead confirmation";
+  return String(task.status || "Assigned").replace(/[-_]/g, " ");
+}
+
 function isPrimaryTaskHandler(task, user) {
   const handlerId = task.handlerId || task.primaryHandlerId || task.userId;
   const handlerEmail = task.handlerEmail || task.primaryHandlerEmail;
@@ -449,7 +459,7 @@ function renderTaskCard(task, users, isLead, session) {
   const handlerName = task.handlerName || task.primaryHandlerName || (handler && handler.name) || "Unassigned";
   const progress = taskProgress(task);
   const blocker = getTaskBlocker(task);
-  const status = taskStatus(task);
+  const status = taskStatusLabel(task);
   const urgency = normalizeUrgency(task.urgency || task.priority || "Standard");
   const urgencyLabel = { red: "Critical", yellow: "High", blue: "Standard" }[urgency] || urgency;
   const collaborators = Array.isArray(task.collaborators) ? task.collaborators : [];
@@ -475,7 +485,7 @@ function renderTaskCard(task, users, isLead, session) {
         </div>
         <div class="task-badges">
           <span class="urgency-chip urgency-${escapeHtml(urgency)}">${escapeHtml(urgencyLabel)}</span>
-          <span class="task-state">${escapeHtml(status.replace(/[-_]/g, " "))}</span>
+          <span class="task-state">${escapeHtml(status)}</span>
           <span class="cycle-badge">v${cycleVersion}</span>
         </div>
       </div>
@@ -1351,15 +1361,36 @@ async function initializeTaskWorkspace(session) {
 
   if (titleEl) titleEl.textContent = taskTitle(task);
   const statusLabel = document.querySelector("#workspace-task-status");
-  if (statusLabel) statusLabel.textContent = task.status || "Assigned";
+  if (statusLabel) statusLabel.textContent = taskStatusLabel(task);
   const cycleLabel = document.querySelector("#workspace-cycle");
   if (cycleLabel) cycleLabel.textContent = `v${Math.max(1, Number(task.cycleVersion) || 1)}`;
   const progressLabel = document.querySelector("#current-progress");
   if (progressLabel) progressLabel.textContent = `${taskProgress(task)}%`;
-  const isCompleted = isTaskCompleted(task);
   const canMarkCompleted = isLead;
   const completeButton = document.querySelector("#mark-completed");
   const completionLock = document.querySelector("#completion-lock");
+  const revisionForm = document.querySelector("#return-for-revision");
+  const revisionReason = document.querySelector("#revision-reason");
+  const revisionMessage = document.querySelector("#latest-revision-reason");
+  let taskWriteInProgress = false;
+
+  const renderReviewControls = () => {
+    const completed = isTaskCompleted(task);
+    if (statusLabel) statusLabel.textContent = taskStatusLabel(task);
+    if (cycleLabel) cycleLabel.textContent = `v${task.cycleVersion || 1}`;
+    if (saveForm) saveForm.hidden = completed;
+    if (completeButton) completeButton.hidden = completed || !canMarkCompleted;
+    if (revisionForm) revisionForm.hidden = !isLead || !isAwaitingReview(task);
+    if (completionLock) completionLock.hidden = completed || canMarkCompleted;
+    if (revisionMessage) {
+      revisionMessage.hidden = !task.revision_reason;
+      revisionMessage.textContent = task.revision_reason ? `Latest revision reason: ${task.revision_reason}` : "";
+    }
+  };
+
+  const updateCurrentCycle = query => task.cycleVersion == null
+    ? query.is("cycle_version", null)
+    : query.eq("cycle_version", task.cycleVersion);
   const customProgressControl = document.querySelector("#custom-progress-control");
   const customProgressSelect = document.querySelector("#custom-progress-value");
   const blockerForm = document.querySelector("#blocker-form");
@@ -1371,9 +1402,7 @@ async function initializeTaskWorkspace(session) {
   const noteInput = document.querySelector("#note-message");
   const noteMessage = document.querySelector("#note-form-message");
   const taskUpdateList = document.querySelector("#task-update-list");
-  if (saveForm) saveForm.hidden = isCompleted;
-  if (completeButton) completeButton.hidden = isCompleted || !canMarkCompleted;
-  if (completionLock) completionLock.hidden = isCompleted || canMarkCompleted;
+  renderReviewControls();
   if (progressInput) progressInput.value = taskProgress(task);
   if (progressNumber) progressNumber.value = taskProgress(task);
 
@@ -1522,8 +1551,10 @@ async function initializeTaskWorkspace(session) {
       event.preventDefault();
       showMessage(saveMsg, "", false);
 
-      const previousTask = JSON.parse(JSON.stringify(task));
-      const nextStatus = Number(progressInput.value) > 0 ? "In Progress" : "Assigned";
+      if (taskWriteInProgress || isTaskCompleted(task)) return;
+      taskWriteInProgress = true;
+      const previousTask = { ...task };
+      const nextStatus = Number(progressInput.value) > 0 || task.cycleVersion > 1 ? "In Progress" : "Assigned";
       const nextProgress = progressInput
         ? Math.min(100, Math.max(0, Number(progressInput.value) || 0))
         : taskProgress(task);
@@ -1537,10 +1568,12 @@ async function initializeTaskWorkspace(session) {
       const submitButton = saveForm.querySelector("button[type='submit']");
       if (submitButton) submitButton.disabled = true;
       try {
-        const { data: updatedTask, error } = await sb
+        const { data: updatedTask, error } = await updateCurrentCycle(sb
           .from("tasks")
           .update(updatedPayload)
           .eq("id", task.id)
+          .eq("status", previousTask.status)
+          .eq("progress", previousTask.progress))
           .select("id, progress, status")
           .maybeSingle();
 
@@ -1558,11 +1591,11 @@ async function initializeTaskWorkspace(session) {
 
         const summary = `updated "${taskTitle(mutatedTask)}" progress to ${mutatedTask.progress}%`;
         const auditEntry = buildTaskAuditPayload(mutatedTask, session, "updated", summary, previousTask);
-        if (statusLabel) statusLabel.textContent = mutatedTask.status;
         if (progressLabel) progressLabel.textContent = `${mutatedTask.progress}%`;
         task.status = mutatedTask.status;
         task.progress = mutatedTask.progress;
         task.updatedAt = updatedAt;
+        renderReviewControls();
         const historyWrites = await Promise.allSettled([
           insertAuditEvent(auditEntry),
           logActivity(session, summary, "task-updated", task.id, taskTitle(mutatedTask))
@@ -1579,23 +1612,28 @@ async function initializeTaskWorkspace(session) {
       } catch (error) {
         showMessage(saveMsg, error.message || "Could not save progress.", false);
       } finally {
+        taskWriteInProgress = false;
         if (submitButton) submitButton.disabled = false;
       }
     });
   }
 
-  if (completeButton && canMarkCompleted && !isCompleted) {
+  if (completeButton && canMarkCompleted) {
     completeButton.addEventListener("click", async () => {
       showMessage(saveMsg, "", false);
+      if (taskWriteInProgress || isTaskCompleted(task)) return;
+      taskWriteInProgress = true;
       completeButton.disabled = true;
       const previousTask = { ...task };
       const updatedAt = new Date().toISOString();
       const summary = `completed "${taskTitle(task)}"`;
       try {
-        const { data: updatedTask, error } = await sb
+        const { data: updatedTask, error } = await updateCurrentCycle(sb
           .from("tasks")
           .update({ status: "Completed", progress: 100, updated_at: updatedAt })
           .eq("id", task.id)
+          .eq("status", previousTask.status)
+          .eq("progress", previousTask.progress))
           .select("id, progress, status")
           .maybeSingle();
         if (error) throw new Error(error.message || "Unable to complete this task.");
@@ -1612,9 +1650,8 @@ async function initializeTaskWorkspace(session) {
         if (progressInput) progressInput.value = 100;
         if (progressNumber) progressNumber.value = 100;
         if (progressLabel) progressLabel.textContent = "100%";
-        if (statusLabel) statusLabel.textContent = "Completed";
-        if (saveForm) saveForm.hidden = true;
-        completeButton.hidden = true;
+        Object.assign(task, completedTask);
+        renderReviewControls();
         const historyWrites = await Promise.allSettled([
           insertAuditEvent(buildTaskAuditPayload(completedTask, session, "completed", summary, previousTask)),
           logActivity(session, summary, "task-completed", task.id, taskTitle(task))
@@ -1630,7 +1667,64 @@ async function initializeTaskWorkspace(session) {
         showMessage(saveMsg, "Task marked as completed.", true);
       } catch (error) {
         showMessage(saveMsg, error.message || "Could not mark the task completed.", false);
+      } finally {
+        taskWriteInProgress = false;
         completeButton.disabled = false;
+      }
+    });
+  }
+
+  if (isLead && revisionForm && revisionReason) {
+    revisionForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (taskWriteInProgress || !isAwaitingReview(task)) return;
+      const reason = revisionReason.value.trim();
+      if (!reason) {
+        showMessage(saveMsg, "Enter a reason for returning this task.", false);
+        revisionReason.focus();
+        return;
+      }
+
+      taskWriteInProgress = true;
+      const previousTask = { ...task };
+      const submit = revisionForm.querySelector("button[type='submit']");
+      submit.disabled = true;
+      showMessage(saveMsg, "", false);
+      try {
+        const { data, error } = await sb.rpc("return_task_for_revision", {
+          task_id: task.id,
+          expected_version: task.cycleVersion || 1,
+          reason
+        }).single();
+        if (error) throw new Error(error.message);
+        Object.assign(task, {
+          status: data.status,
+          progress: data.progress,
+          cycleVersion: data.cycle_version,
+          revision_reason: data.revision_reason,
+          updatedAt: data.updated_at
+        });
+        if (progressInput) progressInput.value = 0;
+        if (progressNumber) progressNumber.value = 0;
+        if (progressLabel) progressLabel.textContent = "0%";
+        if (customProgressSelect) customProgressSelect.value = "";
+        revisionReason.value = "";
+        renderReviewControls();
+
+        const summary = `returned "${taskTitle(task)}" for revision (v${task.cycleVersion}): ${reason}`;
+        prependWorkspaceHistory(document.querySelector("#progress-history-list"), summary, task.updatedAt);
+        prependWorkspaceHistory(taskUpdateList, summary, task.updatedAt);
+        const history = await Promise.allSettled([
+          insertAuditEvent(buildTaskAuditPayload(task, session, "updated", summary, previousTask)),
+          logActivity(session, summary, "task-updated", task.id, taskTitle(task))
+        ]);
+        const savedHistory = history.every(result => result.status === "fulfilled");
+        showMessage(saveMsg, savedHistory ? "Task returned for revision." : "Task returned, but some history could not be recorded.", savedHistory);
+      } catch (error) {
+        showMessage(saveMsg, error.message || "Could not return the task for revision.", false);
+      } finally {
+        taskWriteInProgress = false;
+        submit.disabled = false;
       }
     });
   }
@@ -1728,12 +1822,12 @@ async function initializeTaskWorkspace(session) {
 
   let taskProgressRefreshInProgress = false;
   const refreshTaskProgress = async () => {
-    if (document.hidden || taskProgressRefreshInProgress) return;
+    if (document.hidden || taskProgressRefreshInProgress || taskWriteInProgress) return;
     taskProgressRefreshInProgress = true;
     try {
       const { data: latestTask, error } = await sb
         .from("tasks")
-        .select("progress, status, updated_at")
+        .select("progress, status, updated_at, cycle_version, revision_reason")
         .eq("id", task.id)
         .maybeSingle();
       if (error) throw new Error(error.message || "Unable to refresh task progress.");
@@ -1741,23 +1835,25 @@ async function initializeTaskWorkspace(session) {
 
       const latestProgress = taskProgress(latestTask);
       const latestStatus = latestTask.status || "Assigned";
-      const hasChanged = latestProgress !== taskProgress(task) || latestStatus !== task.status;
+      if (taskWriteInProgress || Date.parse(latestTask.updated_at) < Date.parse(task.updatedAt)) return;
+      const cycleChanged = latestTask.cycle_version !== task.cycleVersion;
+      const hasChanged = cycleChanged || latestProgress !== taskProgress(task) || latestStatus !== task.status ||
+        latestTask.revision_reason !== task.revision_reason;
       task.progress = latestProgress;
       task.status = latestStatus;
       task.updatedAt = latestTask.updated_at;
+      task.cycleVersion = latestTask.cycle_version;
+      task.revision_reason = latestTask.revision_reason;
 
       if (hasChanged) {
         const isEditingProgress = document.activeElement === progressInput || document.activeElement === progressNumber;
-        if (!isEditingProgress) {
+        if (cycleChanged || !isEditingProgress) {
           if (progressInput) progressInput.value = latestProgress;
           if (progressNumber) progressNumber.value = latestProgress;
           if (progressLabel) progressLabel.textContent = `${latestProgress}%`;
         }
-        if (statusLabel) statusLabel.textContent = latestStatus;
-        const latestIsCompleted = isTaskCompleted(task);
-        if (saveForm) saveForm.hidden = latestIsCompleted;
-        if (completeButton) completeButton.hidden = latestIsCompleted || !canMarkCompleted;
-        if (completionLock) completionLock.hidden = latestIsCompleted || canMarkCompleted;
+        if (cycleChanged && customProgressSelect) customProgressSelect.value = "";
+        renderReviewControls();
       }
 
       showMessage(errorEl, "", false);
