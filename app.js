@@ -243,6 +243,35 @@ function taskStatusLabel(task) {
   return String(task.status || "Assigned").replace(/[-_]/g, " ");
 }
 
+function deadlineInputValue(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+    : "";
+}
+
+function taskDeadlineLabel(task, now = Date.now()) {
+  if (isTaskCompleted(task)) {
+    return task.completed_at ? `Completed ${formatTime(task.completed_at)}` : "Task completed";
+  }
+  const deadline = Date.parse(task.deadline_at);
+  if (!Number.isFinite(deadline)) return "No deadline set";
+  const remaining = deadline - now;
+  if (remaining === 0) return `Due now · ${formatTime(task.deadline_at)}`;
+  let minutes = Math.floor(Math.abs(remaining) / 60000);
+  const units = [[1440, "day"], [60, "hour"], [1, "minute"]];
+  const parts = [];
+  for (const [size, unit] of units) {
+    const count = Math.floor(minutes / size);
+    if (count) parts.push(`${count} ${unit}${count === 1 ? "" : "s"}`);
+    minutes %= size;
+  }
+  const duration = parts.slice(0, 2).join(" ") || "less than a minute";
+  const countdown = remaining > 0 ? `${duration} left` : `Overdue by ${duration}`;
+  return `${countdown} · Due ${formatTime(task.deadline_at)}`;
+}
+
 function isPrimaryTaskHandler(task, user) {
   const handlerId = task.handlerId || task.primaryHandlerId || task.userId;
   const handlerEmail = task.handlerEmail || task.primaryHandlerEmail;
@@ -278,7 +307,7 @@ function getTaskParticipantIds(task) {
   return Array.from(new Set(ids));
 }
 
-function getTaskBlocker(task) {
+function getActiveTaskBlockers(task) {
   const blockerSources = [task.activeBlocker, task.blocker, task.blockers];
   return blockerSources.flatMap(source => {
     if (Array.isArray(source)) {
@@ -286,7 +315,11 @@ function getTaskBlocker(task) {
         .map(item => typeof item === "string" ? item : item.message || item.text || "");
     }
     return typeof source === "string" && source ? [source] : [];
-  }).filter(Boolean).join(", ");
+  }).map(text => text.trim()).filter(Boolean);
+}
+
+function getTaskBlocker(task) {
+  return getActiveTaskBlockers(task).join(", ");
 }
 
 function getTaskCollaborator(task, user) {
@@ -458,7 +491,8 @@ function renderTaskCard(task, users, isLead, session) {
   const handler = users.find(user => user.id === handlerId);
   const handlerName = task.handlerName || task.primaryHandlerName || (handler && handler.name) || "Unassigned";
   const progress = taskProgress(task);
-  const blocker = getTaskBlocker(task);
+  const blockers = getActiveTaskBlockers(task);
+  const blockerCount = blockers.length;
   const status = taskStatusLabel(task);
   const urgency = normalizeUrgency(task.urgency || task.priority || "Standard");
   const urgencyLabel = { red: "Critical", yellow: "High", blue: "Standard" }[urgency] || urgency;
@@ -502,7 +536,7 @@ function renderTaskCard(task, users, isLead, session) {
       }).join("")}</div>` : ""}
       ${collaboratorNames.length ? `<p class="task-collaborators"><strong>Collaborators:</strong> ${escapeHtml(collaboratorNames.join(", "))}</p>` : ""}
       ${task.assignedAt ? `<p class="task-assigned">Assigned ${escapeHtml(formatTime(task.assignedAt))}</p>` : ""}
-      ${blocker ? `<p class="blocker-note"><strong>Blocker</strong> ${escapeHtml(blocker)}</p>` : ""}
+      ${blockerCount ? `<p class="blocker-note"><strong>${blockerCount} active ${blockerCount === 1 ? "blocker" : "blockers"}</strong> ${escapeHtml(blockers.join(", "))}</p>` : ""}
       ${isLead && task.updatedAt ? `<p class="task-updated">Updated ${escapeHtml(formatTime(task.updatedAt))}</p>` : ""}
       ${canOpenWorkspace ? `<a class="task-workspace-link" href="task-workspace.html?id=${encodeURIComponent(task.id)}">Open task workspace <span aria-hidden="true">→</span></a>` : ""}
     </article>`;
@@ -900,6 +934,11 @@ function initializeTaskCreation(session) {
 
     const title = (form.elements.title?.value || "").trim();
     const urgency = (form.elements.urgency?.value || "standard").toLowerCase();
+    const deadline = new Date(form.elements.deadline.value);
+    if (!Number.isFinite(deadline.getTime())) {
+      showMessage(message, "Enter a valid deadline.", false);
+      return;
+    }
     if (!title) {
       showMessage(message, "Enter a task name before creating the task.", false);
       return;
@@ -975,6 +1014,7 @@ function initializeTaskCreation(session) {
           cycle_version: 1,
           cycle_history: [],
           active_blocker: null,
+          deadline_at: deadline.toISOString(),
           assigned_at: now,
           updated_at: now
         })
@@ -1168,11 +1208,17 @@ function startDashboardAutoRefresh(session) {
 }
 
 async function renderProfile(session) {
-  const [users, allTasks, allActivities] = await Promise.all([
+  const [users, allTasks, allActivities, points] = await Promise.all([
     fetchProfiles(),
     fetchTasksWithCollaborators(),
-    fetchActivities()
+    fetchActivities(),
+    sb.rpc("get_my_completion_points")
   ]);
+  const pointsLabel = document.querySelector("#profile-completion-points");
+  if (pointsLabel && !points.error && points.data != null) {
+    pointsLabel.textContent = `${points.data} completion points`;
+    pointsLabel.hidden = false;
+  }
   const currentUser = users.find(user => user.id === session.id) || session;
   const tasks = allTasks.filter(task => isTaskForUser(task, currentUser));
   const activities = allActivities.filter(item => item.userId === session.id);
@@ -1398,6 +1444,42 @@ async function initializeTaskWorkspace(session) {
   const blockerMessage = document.querySelector("#blocker-form-message");
   const blockerList = document.querySelector("#workspace-blockers");
   const blockerCount = document.querySelector("#blocker-count");
+  const deadlineLabel = document.querySelector("#workspace-deadline");
+  const deadlineForm = document.querySelector("#edit-deadline-form");
+  const deadlineInput = document.querySelector("#edit-task-deadline");
+  const deadlineMessage = document.querySelector("#edit-deadline-message");
+  const renderDeadline = () => {
+    if (deadlineLabel) deadlineLabel.textContent = taskDeadlineLabel(task);
+  };
+  if (isLead && deadlineForm && deadlineInput) {
+    deadlineInput.value = deadlineInputValue(task.deadline_at);
+    deadlineForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const deadline = new Date(deadlineInput.value);
+      if (!Number.isFinite(deadline.getTime())) {
+        showMessage(deadlineMessage, "Enter a valid deadline.", false);
+        return;
+      }
+      const submit = deadlineForm.querySelector("button[type='submit']");
+      submit.disabled = true;
+      try {
+        const { data, error } = await sb.from("tasks")
+          .update({ deadline_at: deadline.toISOString() })
+          .eq("id", task.id)
+          .select("deadline_at")
+          .maybeSingle();
+        if (error || !data) throw new Error(error?.message || "No deadline was updated.");
+        task.deadline_at = data.deadline_at;
+        renderDeadline();
+        showMessage(deadlineMessage, "Deadline saved.", true);
+      } catch (error) {
+        showMessage(deadlineMessage, error.message || "Could not update the deadline.", false);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+  renderDeadline();
   const noteForm = document.querySelector("#note-form");
   const noteInput = document.querySelector("#note-message");
   const noteMessage = document.querySelector("#note-form-message");
@@ -1634,7 +1716,7 @@ async function initializeTaskWorkspace(session) {
           .eq("id", task.id)
           .eq("status", previousTask.status)
           .eq("progress", previousTask.progress))
-          .select("id, progress, status")
+          .select("id, progress, status, completed_at")
           .maybeSingle();
         if (error) throw new Error(error.message || "Unable to complete this task.");
         if (!updatedTask) {
@@ -1651,6 +1733,8 @@ async function initializeTaskWorkspace(session) {
         if (progressNumber) progressNumber.value = 100;
         if (progressLabel) progressLabel.textContent = "100%";
         Object.assign(task, completedTask);
+        task.completed_at = updatedTask.completed_at || updatedAt;
+        renderDeadline();
         renderReviewControls();
         const historyWrites = await Promise.allSettled([
           insertAuditEvent(buildTaskAuditPayload(completedTask, session, "completed", summary, previousTask)),
@@ -1827,7 +1911,7 @@ async function initializeTaskWorkspace(session) {
     try {
       const { data: latestTask, error } = await sb
         .from("tasks")
-        .select("progress, status, updated_at, cycle_version, revision_reason")
+        .select("progress, status, updated_at, cycle_version, revision_reason, deadline_at, completed_at")
         .eq("id", task.id)
         .maybeSingle();
       if (error) throw new Error(error.message || "Unable to refresh task progress.");
@@ -1844,6 +1928,9 @@ async function initializeTaskWorkspace(session) {
       task.updatedAt = latestTask.updated_at;
       task.cycleVersion = latestTask.cycle_version;
       task.revision_reason = latestTask.revision_reason;
+      task.deadline_at = latestTask.deadline_at;
+      task.completed_at = latestTask.completed_at;
+      renderDeadline();
 
       if (hasChanged) {
         const isEditingProgress = document.activeElement === progressInput || document.activeElement === progressNumber;
