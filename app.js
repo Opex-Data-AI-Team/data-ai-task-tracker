@@ -3,6 +3,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_Ide0iTjC3e5Y_ecxKXk3VQ_v4_NSzzD";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const TASK_BRIEF_BUCKET = "task-briefs";
 const MAX_TASK_BRIEF_PDF_BYTES = 10 * 1024 * 1024;
+const TASK_TIME_ZONE = "Africa/Lagos";
 const DASHBOARD_REFRESH_INTERVAL_MS = 15_000;
 const TASK_PROGRESS_REFRESH_INTERVAL_MS = 10_000;
 let workspaceRefreshTimer = null;
@@ -243,22 +244,78 @@ function taskStatusLabel(task) {
   return String(task.status || "Assigned").replace(/[-_]/g, " ");
 }
 
+function taskDateTimeParts(date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TASK_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+  return Object.fromEntries(parts.map(part => [part.type, part.value]));
+}
+
+function taskDateTimeFromInput(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || "");
+  if (!match) return null;
+
+  const [, year, month, day, hour, minute] = match;
+  const wallTime = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+  const offsetParts = taskDateTimeParts(new Date(wallTime));
+  const representedAsUtc = Date.UTC(
+    Number(offsetParts.year),
+    Number(offsetParts.month) - 1,
+    Number(offsetParts.day),
+    Number(offsetParts.hour),
+    Number(offsetParts.minute)
+  );
+  const date = new Date(wallTime - (representedAsUtc - wallTime));
+  const displayedParts = taskDateTimeParts(date);
+  if (
+    displayedParts.year !== year ||
+    displayedParts.month !== month ||
+    displayedParts.day !== day ||
+    displayedParts.hour !== hour ||
+    displayedParts.minute !== minute
+  ) return null;
+  return date;
+}
+
 function deadlineInputValue(value) {
   if (!value) return "";
   const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const parts = taskDateTimeParts(date);
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+function taskDateTimeLabel(value) {
+  const date = new Date(value);
   return Number.isFinite(date.getTime())
-    ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-    : "";
+    ? new Intl.DateTimeFormat(undefined, {
+      timeZone: TASK_TIME_ZONE,
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(date)
+    : "Date unavailable";
+}
+
+function taskDueAt(task) {
+  return task.due_at || task.deadline_at;
 }
 
 function taskDeadlineLabel(task, now = Date.now()) {
+  const dueAt = taskDueAt(task);
   if (isTaskCompleted(task)) {
-    return task.completed_at ? `Completed ${formatTime(task.completed_at)}` : "Task completed";
+    const completion = task.completed_at ? ` · Completed ${formatTime(task.completed_at)}` : "";
+    return dueAt ? `Due ${taskDateTimeLabel(dueAt)}${completion}` : `Task completed${completion}`;
   }
-  const deadline = Date.parse(task.deadline_at);
+  const deadline = Date.parse(dueAt);
   if (!Number.isFinite(deadline)) return "No deadline set";
   const remaining = deadline - now;
-  if (remaining === 0) return `Due now · ${formatTime(task.deadline_at)}`;
+  if (remaining === 0) return `Due now · ${taskDateTimeLabel(dueAt)}`;
   let minutes = Math.floor(Math.abs(remaining) / 60000);
   const units = [[1440, "day"], [60, "hour"], [1, "minute"]];
   const parts = [];
@@ -269,7 +326,7 @@ function taskDeadlineLabel(task, now = Date.now()) {
   }
   const duration = parts.slice(0, 2).join(" ") || "less than a minute";
   const countdown = remaining > 0 ? `${duration} left` : `Overdue by ${duration}`;
-  return `${countdown} · Due ${formatTime(task.deadline_at)}`;
+  return `${countdown} · Due ${taskDateTimeLabel(dueAt)}`;
 }
 
 function isPrimaryTaskHandler(task, user) {
@@ -536,6 +593,7 @@ function renderTaskCard(task, users, isLead, session) {
       }).join("")}</div>` : ""}
       ${collaboratorNames.length ? `<p class="task-collaborators"><strong>Collaborators:</strong> ${escapeHtml(collaboratorNames.join(", "))}</p>` : ""}
       ${task.assignedAt ? `<p class="task-assigned">Assigned ${escapeHtml(formatTime(task.assignedAt))}</p>` : ""}
+      ${taskDueAt(task) ? `<p class="task-deadline">Deadline ${escapeHtml(taskDateTimeLabel(taskDueAt(task)))}</p>` : ""}
       ${blockerCount ? `<p class="blocker-note"><strong>${blockerCount} active ${blockerCount === 1 ? "blocker" : "blockers"}</strong> ${escapeHtml(blockers.join(", "))}</p>` : ""}
       ${isLead && task.updatedAt ? `<p class="task-updated">Updated ${escapeHtml(formatTime(task.updatedAt))}</p>` : ""}
       ${canOpenWorkspace ? `<a class="task-workspace-link" href="task-workspace.html?id=${encodeURIComponent(task.id)}">Open task workspace <span aria-hidden="true">→</span></a>` : ""}
@@ -566,6 +624,35 @@ function initializeLogin() {
   if (!form) return;
 
   const message = document.querySelector("#login-message");
+  const forgotPasswordLink = document.querySelector("#forgot-password");
+  if (forgotPasswordLink) {
+    forgotPasswordLink.addEventListener("click", async event => {
+      event.preventDefault();
+      const emailInput = form.elements.email;
+      const email = window.prompt("Enter your account email address:", emailInput.value.trim());
+      if (email === null) return;
+      const normalizedEmail = email.trim().toLowerCase();
+      const emailValidator = document.createElement("input");
+      emailValidator.type = "email";
+      emailValidator.value = normalizedEmail;
+      if (!emailValidator.checkValidity()) {
+        showMessage(message, "Enter a valid email address to request a password reset.", false);
+        emailInput.focus();
+        return;
+      }
+
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(normalizedEmail, {
+          redirectTo: "https://data-ai-task-tracker.vercel.app/reset-password.html"
+        });
+        if (error) throw error;
+        showMessage(message, "If an account exists for that email, a password recovery link has been sent.", true);
+      } catch (error) {
+        showMessage(message, error.message || "A password recovery email could not be sent.", false);
+      }
+    });
+  }
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
     message.classList.remove("success");
@@ -591,6 +678,45 @@ function initializeLogin() {
       window.location.assign("dashboard.html");
     } catch (error) {
       showMessage(message, error.message || "Sign in could not be completed. Please try again.", false);
+    }
+  });
+}
+
+function initializePasswordReset() {
+  const form = document.querySelector("#reset-password-form");
+  if (!form) return;
+
+  const message = document.querySelector("#reset-password-message");
+  const submitButton = form.querySelector("button[type='submit']");
+  sb.auth.getSession().then(({ data, error }) => {
+    if (error) showMessage(message, error.message || "The recovery link could not be verified.", false);
+    else if (!data.session) showMessage(message, "Open a valid password recovery link from your email to continue.", false);
+  }).catch(error => {
+    showMessage(message, error.message || "The recovery link could not be verified.", false);
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    showMessage(message, "", false);
+    if (!form.reportValidity()) return;
+
+    const password = form.elements.password.value;
+    if (password !== form.elements.confirmPassword.value) {
+      showMessage(message, "The passwords do not match.", false);
+      form.elements.confirmPassword.focus();
+      return;
+    }
+
+    if (submitButton) submitButton.disabled = true;
+    try {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) throw error;
+      showMessage(message, "Your password has been updated. You can now sign in with your new password.", true);
+      form.hidden = true;
+    } catch (error) {
+      showMessage(message, error.message || "Your password could not be updated.", false);
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
   });
 }
@@ -934,9 +1060,9 @@ function initializeTaskCreation(session) {
 
     const title = (form.elements.title?.value || "").trim();
     const urgency = (form.elements.urgency?.value || "standard").toLowerCase();
-    const deadline = new Date(form.elements.deadline.value);
-    if (!Number.isFinite(deadline.getTime())) {
-      showMessage(message, "Enter a valid deadline.", false);
+    const deadline = taskDateTimeFromInput(form.elements.deadline.value);
+    if (!deadline) {
+      showMessage(message, "Enter a valid deadline in Africa/Lagos time.", false);
       return;
     }
     if (!title) {
@@ -1015,6 +1141,7 @@ function initializeTaskCreation(session) {
           cycle_history: [],
           active_blocker: null,
           deadline_at: deadline.toISOString(),
+          due_at: deadline.toISOString(),
           assigned_at: now,
           updated_at: now
         })
@@ -1452,24 +1579,25 @@ async function initializeTaskWorkspace(session) {
     if (deadlineLabel) deadlineLabel.textContent = taskDeadlineLabel(task);
   };
   if (isLead && deadlineForm && deadlineInput) {
-    deadlineInput.value = deadlineInputValue(task.deadline_at);
+    deadlineInput.value = deadlineInputValue(taskDueAt(task));
     deadlineForm.addEventListener("submit", async event => {
       event.preventDefault();
-      const deadline = new Date(deadlineInput.value);
-      if (!Number.isFinite(deadline.getTime())) {
-        showMessage(deadlineMessage, "Enter a valid deadline.", false);
+      const deadline = taskDateTimeFromInput(deadlineInput.value);
+      if (!deadline) {
+        showMessage(deadlineMessage, "Enter a valid deadline in Africa/Lagos time.", false);
         return;
       }
       const submit = deadlineForm.querySelector("button[type='submit']");
       submit.disabled = true;
       try {
         const { data, error } = await sb.from("tasks")
-          .update({ deadline_at: deadline.toISOString() })
+          .update({ deadline_at: deadline.toISOString(), due_at: deadline.toISOString() })
           .eq("id", task.id)
           .select("deadline_at")
           .maybeSingle();
         if (error || !data) throw new Error(error?.message || "No deadline was updated.");
         task.deadline_at = data.deadline_at;
+        task.due_at = data.deadline_at;
         renderDeadline();
         showMessage(deadlineMessage, "Deadline saved.", true);
       } catch (error) {
@@ -1911,7 +2039,7 @@ async function initializeTaskWorkspace(session) {
     try {
       const { data: latestTask, error } = await sb
         .from("tasks")
-        .select("progress, status, updated_at, cycle_version, revision_reason, deadline_at, completed_at")
+        .select("progress, status, updated_at, cycle_version, revision_reason, deadline_at, due_at, completed_at")
         .eq("id", task.id)
         .maybeSingle();
       if (error) throw new Error(error.message || "Unable to refresh task progress.");
@@ -1929,6 +2057,7 @@ async function initializeTaskWorkspace(session) {
       task.cycleVersion = latestTask.cycle_version;
       task.revision_reason = latestTask.revision_reason;
       task.deadline_at = latestTask.deadline_at;
+      task.due_at = latestTask.due_at || latestTask.deadline_at;
       task.completed_at = latestTask.completed_at;
       renderDeadline();
 
@@ -1969,6 +2098,7 @@ async function initializeTaskWorkspace(session) {
 document.addEventListener("DOMContentLoaded", () => {
   initializePasswordVisibilityToggles();
   initializeLogin();
+  initializePasswordReset();
   initializeSignup();
   initializeDashboard();
 });
