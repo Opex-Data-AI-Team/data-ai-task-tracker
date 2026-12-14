@@ -349,6 +349,18 @@ a:focus-visible {
   text-decoration: none;
 }
 
+.label-row a {
+  margin-bottom: 8px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.label-row a:hover {
+  text-decoration: underline;
+}
+
 .switch-form a:hover {
   text-decoration: underline;
 }
@@ -1580,7 +1592,8 @@ a:focus-visible {
 }
 
 .task-collaborators,
-.task-assigned {
+.task-assigned,
+.task-deadline {
   margin: 9px 0 0;
   color: var(--color-muted);
   font-size: 13px;
@@ -2460,5 +2473,117 @@ a:focus-visible {
   .directory-main .dashboard-welcome {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 540px) {
+  .app-topbar {
+    min-height: 0;
+    gap: 2px 10px;
+    padding: 9px 12px 0;
+  }
+
+  .top-nav {
+    height: auto;
+    min-height: 48px;
+    flex-wrap: wrap;
+    gap: 4px 13px;
+    padding: 4px 0 8px;
+  }
+
+  .nav-link {
+    min-height: 44px;
+    height: auto;
+    white-space: nowrap;
+  }
+
+  .nav-lead-button {
+    min-height: 44px;
+    padding: 7px 9px;
+  }
+
+  .icon-button,
+  .dialog-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .password-toggle {
+    top: 2px;
+    right: 6px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+  }
+
+  .member-option,
+  .editor-toolbar button {
+    min-height: 44px;
+  }
+
+  .remove-collaborator {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+
+  .task-item-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .task-badges {
+    max-width: 100%;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .task-workspace-main,
+  .dashboard-main {
+    min-width: 0;
+  }
+
+  .task-dialog,
+  .lead-dialog {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    padding: 22px 16px;
+  }
+
+  .task-form > *,
+  .workspace-form > * {
+    min-width: 0;
+  }
+
+  .task-form input,
+  .task-form select,
+  .workspace-form input,
+  .workspace-form textarea,
+  .workspace-form select {
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  .task-form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .task-form-actions button,
+  .workspace-submit,
+  .complete-button,
+  .issue-button,
+  .secondary-button {
+    min-height: 44px;
+  }
+
+  .document-body,
+  .task-item,
+  .update-item,
+  .history-entry {
+    overflow-wrap: anywhere;
   }
 }
