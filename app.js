@@ -791,7 +791,7 @@ async function initializeDashboard() {
   }
 
   if (!session) {
-    window.location.replace("index.html");
+    window.location.replace("/");
     return;
   }
 
@@ -808,7 +808,7 @@ async function initializeDashboard() {
   document.querySelectorAll("#sign-out").forEach(button => {
     button.addEventListener("click", async () => {
       await sb.auth.signOut();
-      window.location.assign("index.html");
+      window.location.assign("/");
     });
   });
 
